@@ -15,8 +15,10 @@ Run it from this folder, because the program reads and writes the files in `data
 
 Seed accounts: `admin` / `admin123` (admin) and `aisyah` / `pass123` (investor).
 
-The AI explainer is optional. To turn it on, copy `data/config.example.txt` to `data/config.txt`
-and fill in the `LLM_` lines. Without them the app uses the rule-based explainer.
+The AI explainer uses the ILMU API (Malaysian LLM, OpenAI-compatible) and is optional.
+To turn it on, copy `data/config.example.txt` to `data/config.txt` and paste your ILMU key
+(from console.ilmu.ai, starts with `sk-`) after `LLM_API_KEY=`. Without a key, or if the call
+fails, the app uses the rule-based explainer.
 `config.txt` is git-ignored; never put your API key in the submitted zip.
 
 ## Project structure

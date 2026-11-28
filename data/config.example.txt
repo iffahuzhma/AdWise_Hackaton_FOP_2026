@@ -1,8 +1,11 @@
-# Copy this file to config.txt. config.txt is git-ignored: never submit your API key.
+# Copy this file to config.txt. config.txt is git-ignored: never commit or submit your API key.
 # Without a key the app uses the rule-based explainer, so it still runs for the marker.
 SEED=42
 SIMULATIONS=20000
 RISK_FREE=0.03
-LLM_API_URL=
+
+# AI explainer: ILMU API (https://console.ilmu.ai -> Dashboard -> Keys). Keys start with sk-.
+# URL and model can stay blank to use the defaults below.
 LLM_API_KEY=
-LLM_MODEL=
+LLM_API_URL=https://api.ilmu.ai/v1/chat/completions
+LLM_MODEL=ilmu-mini-v3.3
