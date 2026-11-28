@@ -5,13 +5,42 @@ An educational simulator, not financial advice.
 
 ## How to run
 
-Needs JDK 21 or newer and Maven.
-
-```bash
-mvn javafx:run
-```
+You need JDK 21 or newer and Git. You don't need to install Maven: the Maven Wrapper
+(`mvnw` / `mvnw.cmd`) downloads the right version the first time you run it, and Maven
+downloads JavaFX for your system. The first run takes a few minutes; later runs are quick.
 
 Run it from this folder, because the program reads and writes the files in `data/`.
+
+### macOS / Linux
+
+```bash
+./mvnw javafx:run
+```
+
+### Windows (PowerShell)
+
+Install Java and Git once, then **open a new PowerShell window** so it can find them:
+
+```powershell
+winget install EclipseAdoptium.Temurin.21.JDK
+winget install Git.Git
+```
+
+Get the code and run it:
+
+```powershell
+git clone https://github.com/beeengs/AdWise.git
+cd AdWise
+.\mvnw.cmd javafx:run
+```
+
+To turn on the AI explainer: `copy data\config.example.txt data\config.txt`, then put your key
+in `config.txt` with Notepad.
+
+If `java -version` says "not recognized", Java isn't on PATH: reinstall Temurin and tick
+"Add to PATH" and "Set JAVA_HOME". In IntelliJ or NetBeans, open the folder as a Maven project
+and run the Maven goal `javafx:run`; don't press the green run button on `Main`, which
+starts without JavaFX.
 
 Seed accounts: `admin` / `admin123` (admin) and `aisyah` / `pass123` (investor).
 
