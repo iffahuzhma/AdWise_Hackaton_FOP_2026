@@ -1,0 +1,16 @@
+/* AdWise theme. Owner: A */
+.root { -fx-font-family: "System"; -fx-font-size: 14px; -fx-background-color: #f6f6f3; }
+.title { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #111; }
+.page { -fx-padding: 28; }
+.card { -fx-background-color: white; -fx-padding: 18; -fx-background-radius: 6;
+        -fx-border-color: #dcdcd6; -fx-border-radius: 6; }
+.card-heading { -fx-font-weight: bold; -fx-font-size: 15px; }
+.sidebar { -fx-background-color: #1d2b36; -fx-padding: 16 10; -fx-pref-width: 190; }
+.sidebar-user { -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 0 0 12 6; }
+.nav, .nav-active { -fx-background-color: transparent; -fx-text-fill: #d7e0e7;
+                    -fx-alignment: center-left; -fx-padding: 9 10; }
+.nav:hover { -fx-background-color: #2a3c4a; }
+.nav-active { -fx-background-color: #ffe600; -fx-text-fill: #111; -fx-font-weight: bold; }
+.primary { -fx-background-color: #1d2b36; -fx-text-fill: white; -fx-font-weight: bold; }
+.disclaimer { -fx-background-color: #ffe600; -fx-padding: 6 16; }
+.todo { -fx-text-fill: #8a5a00; -fx-font-size: 15px; }

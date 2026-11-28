@@ -1,0 +1,8 @@
+# Copy this file to config.txt. config.txt is git-ignored: never submit your API key.
+# Without a key the app uses the rule-based explainer, so it still runs for the marker.
+SEED=42
+SIMULATIONS=20000
+RISK_FREE=0.03
+LLM_API_URL=
+LLM_API_KEY=
+LLM_MODEL=

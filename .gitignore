@@ -1,0 +1,7 @@
+target/
+data/config.txt
+*.tmp
+.DS_Store
+.idea/
+*.iml
+.vscode/

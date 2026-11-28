@@ -1,0 +1,8 @@
+# TYPE|id|name|sector|shariah|status
+# TYPE is STOCK, REIT, BOND or MMF. shariah is COMPLIANT or NON_COMPLIANT. status is ACTIVE or INACTIVE.
+# TODO(C): replace these four synthetic placeholders with the real 10-12 assets.
+#          Take each Shariah status from the Securities Commission's Shariah-compliant list.
+STOCK|STK1|Sample Utilities Bhd|Utilities|COMPLIANT|ACTIVE
+REIT|REIT1|Sample Islamic REIT|Property|COMPLIANT|ACTIVE
+BOND|SUK1|Sample Sukuk Fund|Fixed income|COMPLIANT|ACTIVE
+MMF|MMF1|Sample Islamic Money Market Fund|Cash|COMPLIANT|ACTIVE

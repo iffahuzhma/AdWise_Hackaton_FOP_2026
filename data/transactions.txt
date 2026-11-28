@@ -1,0 +1,1 @@
+# txId|userId|date|type|amount|detail     (type is INVEST or REBALANCE)

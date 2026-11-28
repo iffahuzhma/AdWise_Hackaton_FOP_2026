@@ -1,0 +1,71 @@
+# AdWise: a Shariah-aware robo-advisor
+
+FOP project, Track 8 (Fintech & Personal Finance). Java backend, JavaFX frontend.
+An educational simulator, not financial advice.
+
+## How to run
+
+Needs JDK 21 or newer and Maven.
+
+```bash
+mvn javafx:run
+```
+
+Run it from this folder, because the program reads and writes the files in `data/`.
+
+Seed accounts: `admin` / `admin123` (admin) and `aisyah` / `pass123` (investor).
+
+The AI explainer is optional. To turn it on, copy `data/config.example.txt` to `data/config.txt`
+and fill in the `LLM_` lines. Without them the app uses the rule-based explainer.
+`config.txt` is git-ignored; never put your API key in the submitted zip.
+
+## Project structure
+
+```
+data/                     users, assets, prices, portfolios, transactions (.txt) + config
+src/main/java/my/edu/um/adwise/
+  Main.java               entry point
+  AdWiseApp.java          facade: the only backend class the GUI calls
+  model/user/             User (abstract) -> Investor, Admin; Screen
+  model/asset/            Asset (abstract) -> Stock, Reit, BondFund, MoneyMarketFund; PriceSeries
+  model/profile/          RiskProfile (abstract) -> Conservative, Moderate, Aggressive
+  model/portfolio/        Portfolio, Holding, Transaction
+  store/                  arrays + counters, no Collections
+  service/                Auth, Quiz, Portfolio, Rebalance, Admin
+  quant/                  Stats, Optimizer, OptimizerResult, Rng, QuantCheck
+  ai/                     Explainer -> LlmExplainer, RuleBasedExplainer
+  io/                     FileManager, Config
+  exception/              AdWiseException + 9 subclasses
+  ui/                     FxApp, Router, screens/, widgets/
+src/main/resources/.../ui/theme.css
+```
+
+## What is done and what is yours
+
+Already working: the folder layout, all three inheritance hierarchies, the array stores,
+all 10 exception classes, register / login with SHA-256 hashing, the risk quiz,
+`users.txt` load and save, the facade, the seeded RNG, and the login screen and router.
+
+Everything else is marked with its owner. List your own tasks with:
+
+```bash
+grep -rn "TODO(A)" src
+```
+
+Use `TODO(B)`, `TODO(C)` or `TODO(D)` for the other members.
+
+| Member | Role | Owns |
+|---|---|---|
+| A | Frontend | `ui/`: every screen, `PieChartCanvas`, theme |
+| B | Backend | `model/`, `store/`, `service/`, `quant/`, `AdWiseApp` |
+| C | Documentation | `exception/`, `io/`, the data files, class diagram, report |
+| D | Video & floater | `ai/`, `QuantCheck`, the video |
+
+## Rules to keep
+
+- No `java.util` imports in the backend: no `ArrayList`, `HashMap`, `Arrays`, `Scanner` or `Random`.
+  Use arrays with a counter, `BufferedReader` and `quant/Rng`.
+- Every screen calls the facade inside `try`, catches `AdWiseException`,
+  and passes it to `router.showError(e)`.
+- Data files use `|` as the separator. Lines starting with `#` are comments.
+- Assets are deactivated, never deleted, so saved portfolios always reload.

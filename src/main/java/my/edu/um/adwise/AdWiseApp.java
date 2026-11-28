@@ -1,0 +1,236 @@
+package my.edu.um.adwise;
+
+import java.io.IOException;
+import java.time.LocalDate;
+
+import my.edu.um.adwise.ai.Explainer;
+import my.edu.um.adwise.ai.LlmExplainer;
+import my.edu.um.adwise.ai.RuleBasedExplainer;
+import my.edu.um.adwise.exception.*;
+import my.edu.um.adwise.io.Config;
+import my.edu.um.adwise.io.FileManager;
+import my.edu.um.adwise.model.asset.Asset;
+import my.edu.um.adwise.model.portfolio.Portfolio;
+import my.edu.um.adwise.model.portfolio.Transaction;
+import my.edu.um.adwise.model.profile.RiskProfile;
+import my.edu.um.adwise.model.user.Investor;
+import my.edu.um.adwise.model.user.User;
+import my.edu.um.adwise.quant.Optimizer;
+import my.edu.um.adwise.quant.OptimizerResult;
+import my.edu.um.adwise.service.*;
+import my.edu.um.adwise.store.*;
+
+/**
+ * The facade: the ONLY backend class the GUI imports (plus the model classes it returns).
+ * Every screen calls these methods; custom exceptions travel up to the screen,
+ * which catches AdWiseException and shows the message.
+ *
+ * Freeze these method signatures on day 1. A builds screens against them while
+ * B, C and D fill in the services behind them.
+ * Owner: B
+ */
+public class AdWiseApp {
+    public static final String DISCLAIMER = "Educational simulator. Not financial advice.";
+
+    private final FileManager files;
+    private final UserStore users = new UserStore();
+    private final AssetStore assets = new AssetStore();
+    private final PortfolioStore portfolios = new PortfolioStore();
+    private final TransactionStore transactions = new TransactionStore();
+
+    private final AuthService auth = new AuthService(users);
+    private final QuizService quiz = new QuizService();
+    private final PortfolioService portfolioService;
+    private final RebalanceService rebalanceService = new RebalanceService();
+    private final AdminService adminService = new AdminService(assets);
+
+    private final LlmExplainer llm;
+    private final Explainer rules = new RuleBasedExplainer();
+    private String lastExplainerLabel = "";
+
+    private User current;
+
+    public AdWiseApp(String dataDir) {
+        Config config = new Config(dataDir + "/config.txt");
+        files = new FileManager(dataDir);
+        portfolioService = new PortfolioService(new Optimizer(
+                config.getInt("SIMULATIONS", 20000),
+                config.getDouble("RISK_FREE", 0.03),
+                config.getInt("SEED", 42)));
+        llm = new LlmExplainer(config.get("LLM_API_URL", ""),
+                config.get("LLM_API_KEY", ""), config.get("LLM_MODEL", ""));
+    }
+
+    /** Loads every data file. Call once at start-up. */
+    public void start() {
+        files.loadAll(users, assets, portfolios, transactions);
+    }
+
+    // ---------------- login ----------------
+
+    public Investor register(String username, String password)
+            throws DuplicateUserException, InvalidInputException {
+        Investor inv = auth.register(username, password);
+        files.saveUsers(users);
+        current = inv;
+        return inv;
+    }
+
+    public User login(String username, String password) throws InvalidLoginException {
+        current = auth.login(username, password);
+        return current;
+    }
+
+    public void logout() { current = null; }
+
+    public User currentUser() { return current; }
+
+    // ---------------- quiz and settings ----------------
+
+    public String[] quizQuestions() { return quiz.questions(); }
+
+    public String[] quizOptions(int question) { return quiz.options(question); }
+
+    public RiskProfile submitQuiz(int[] answers) throws InvalidInputException {
+        RiskProfile p = quiz.submit(investor(), answers);
+        files.saveUsers(users);
+        return p;
+    }
+
+    public void setShariahOnly(boolean on) {
+        investor().setShariahOnly(on);
+        files.saveUsers(users);
+    }
+
+    // ---------------- browse and build ----------------
+
+    /** Active assets; in Shariah-only mode, compliant ones only. */
+    public Asset[] browseAssets() {
+        Investor inv = investor();
+        int n = 0;
+        Asset[] out = new Asset[assets.count()];
+        for (int i = 0; i < assets.count(); i++) {
+            Asset a = assets.get(i);
+            if (!a.isActive()) continue;
+            if (inv.isShariahOnly() && !a.isShariahCompliant()) continue;
+            out[n++] = a;
+        }
+        Asset[] trimmed = new Asset[n];
+        for (int i = 0; i < n; i++) trimmed[i] = out[i];
+        return trimmed;
+    }
+
+    public double parseAmount(String text) throws InvalidAmountException {
+        return portfolioService.parseAmount(investor(), text);
+    }
+
+    public OptimizerResult proposePortfolio(Asset[] chosen, int n)
+            throws RiskProfileNotSetException, NonCompliantAssetException, InsufficientDataException,
+                   AllocationLimitException, RiskLimitExceededException {
+        return portfolioService.propose(investor(), chosen, n);
+    }
+
+    public Portfolio invest(Asset[] chosen, double[] weights, int n, double amount)
+            throws RiskProfileNotSetException, NonCompliantAssetException, InsufficientDataException,
+                   AllocationLimitException, RiskLimitExceededException {
+        Investor inv = investor();
+        String today = LocalDate.now().toString();
+        Portfolio p = portfolioService.invest(inv, chosen, weights, n, amount, today);
+        portfolios.put(p);
+        transactions.add(new Transaction(transactions.nextId(), inv.getId(), today,
+                "INVEST", amount, n + " holdings"));
+        saveAfterTrade();
+        return p;
+    }
+
+    public Portfolio myPortfolio() {
+        return portfolios.findByOwner(investor().getId());
+    }
+
+    // ---------------- AI explainer ----------------
+
+    /** Tries the LLM, falls back to rules on any failure. Never throws. */
+    public String[] explain(Portfolio p) {
+        RiskProfile profile = investor().getProfile();
+        try {
+            String[] lines = llm.explain(p, profile);
+            lastExplainerLabel = llm.sourceLabel();
+            return lines;
+        } catch (IOException e) {
+            lastExplainerLabel = rules.sourceLabel();
+            try {
+                return rules.explain(p, profile);
+            } catch (IOException never) {
+                return new String[p.count()];
+            }
+        }
+    }
+
+    public String lastExplainerLabel() { return lastExplainerLabel; }
+
+    // ---------------- rebalance and history ----------------
+
+    public double[] drift(Portfolio p) { return rebalanceService.findDrift(p); }
+
+    public boolean needsRebalance(Portfolio p) { return rebalanceService.needsRebalance(p); }
+
+    public Portfolio rebalance() {
+        Portfolio p = myPortfolio();
+        if (p == null) return null;
+        String today = LocalDate.now().toString();
+        rebalanceService.rebalance(p, today);
+        transactions.add(new Transaction(transactions.nextId(), p.getOwnerId(), today,
+                "REBALANCE", p.totalValue(), "back to target weights"));
+        saveAfterTrade();
+        return p;
+    }
+
+    public Transaction[] myTransactions() {
+        return transactions.forUser(investor().getId());
+    }
+
+    // ---------------- admin ----------------
+
+    public Asset[] allAssets() { return assets.toArray(); }
+
+    public Asset addAsset(String type, String id, String name, String sector, boolean compliant)
+            throws InvalidInputException {
+        Asset a = adminService.addAsset(type, id, name, sector, compliant);
+        files.saveAssets(assets);
+        files.savePrices(assets);
+        return a;
+    }
+
+    public void setAssetActive(String id, boolean active) throws InvalidInputException {
+        adminService.setActive(id, active);
+        files.saveAssets(assets);
+    }
+
+    public void addPrice(String id, String priceText) throws InvalidInputException {
+        adminService.addPrice(id, priceText);
+        files.savePrices(assets);
+    }
+
+    public Investor[] allInvestors() {
+        int n = 0;
+        for (int i = 0; i < users.count(); i++) if (users.get(i) instanceof Investor) n++;
+        Investor[] out = new Investor[n];
+        int k = 0;
+        for (int i = 0; i < users.count(); i++)
+            if (users.get(i) instanceof Investor inv) out[k++] = inv;
+        return out;
+    }
+
+    // ---------------- helpers ----------------
+
+    private Investor investor() {
+        if (current instanceof Investor inv) return inv;
+        throw new IllegalStateException("This action needs a logged-in investor.");
+    }
+
+    private void saveAfterTrade() {
+        files.saveUsers(users);              // cash changed
+        files.savePortfolios(portfolios);
+        files.saveTransactions(transactions);
+    }
+}
