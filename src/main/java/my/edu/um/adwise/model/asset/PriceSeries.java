@@ -35,8 +35,13 @@ public class PriceSeries {
 
     /** Monthly simple returns: r_t = (P_t - P_t-1) / P_t-1. Length is count() - 1. */
     public double[] monthlyReturns() {
-        // TODO(B): fill and return an array of priceCount - 1 returns.
-        return new double[0];
+        if (priceCount < 2) return new double[0];
+
+        double[] returns = new double[priceCount - 1];
+        for (int t = 1; t < priceCount; t++) {
+            returns[t - 1] = (prices[t] - prices[t - 1]) / prices[t - 1];
+        }
+        return returns;
     }
 
     /** One line of prices.txt, without the asset id prefix. */
