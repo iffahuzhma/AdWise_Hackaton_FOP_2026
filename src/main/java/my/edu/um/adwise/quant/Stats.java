@@ -34,8 +34,40 @@ public class Stats {
      * (divide by m - 1). Use only the most recent m returns that every asset has.
      */
     public static double[][] annualCovariance(Asset[] assets, int n) {
-        // TODO(B): nested loops over i, j and the returns.
-        return new double[n][n];
+        // 1. every asset's monthly returns, and the shortest length m
+        double[][] r = new double[n][];
+        int m = Integer.MAX_VALUE;
+        for (int i = 0; i < n; i++) {
+            r[i] = assets[i].getPrices().monthlyReturns();
+            if (r[i].length < m) m = r[i].length;
+        }
+        double[][] cov = new double[n][n];
+        if (m < 2) return cov;                 // not enough data: all zeros
+
+        // 2. mean of each asset's last m returns
+        double[] mean = new double[n];
+        for (int i = 0; i < n; i++) {
+            int start = r[i].length - m;
+            double sum = 0;
+            for (int t = start; t < r[i].length; t++) sum += r[i][t];
+            mean[i] = sum / m;
+        }
+
+        // 3. sample covariance for each pair, times 12
+        for (int i = 0; i < n; i++) {
+            for (int j = i; j < n; j++) {
+                int si = r[i].length - m;
+                int sj = r[j].length - m;
+                double sum = 0;
+                for (int t = 0; t < m; t++) {
+                    sum += (r[i][si + t] - mean[i]) * (r[j][sj + t] - mean[j]);
+                }
+                double c = sum / (m - 1) * MONTHS_PER_YEAR;
+                cov[i][j] = c;
+                cov[j][i] = c;                 // the matrix is symmetric
+            }
+        }
+        return cov;
     }
 
     /** w . mu */
