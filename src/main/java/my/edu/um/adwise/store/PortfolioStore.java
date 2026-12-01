@@ -9,8 +9,18 @@ public class PortfolioStore {
 
     /** Adds a portfolio, or replaces the owner's existing one. */
     public void put(Portfolio p) {
-        // TODO(B): if findByOwner(p.getOwnerId()) exists, replace it in place;
-        //          otherwise append, growing the array by hand like AssetStore.add().
+        for (int i = 0; i < portfolioCount; i++) {
+            if (portfolios[i].getOwnerId().equals(p.getOwnerId())) {
+                portfolios[i] = p;                  // one portfolio per investor
+                return;
+            }
+        }
+        if (portfolioCount == portfolios.length) {  // grow by hand
+            Portfolio[] bigger = new Portfolio[portfolios.length * 2];
+            for (int i = 0; i < portfolioCount; i++) bigger[i] = portfolios[i];
+            portfolios = bigger;
+        }
+        portfolios[portfolioCount++] = p;
     }
 
     public Portfolio findByOwner(String ownerId) {
