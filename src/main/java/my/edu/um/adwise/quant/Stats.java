@@ -11,8 +11,22 @@ public class Stats {
 
     /** mu[i] = 12 x mean monthly return of asset i. */
     public static double[] annualMeans(Asset[] assets, int n) {
-        // TODO(B): for each asset, average getPrices().monthlyReturns(), times 12.
-        return new double[n];
+        double[] mu = new double[n];
+
+        for (int i = 0; i < n; i++) {
+            double[] r = assets[i].getPrices().monthlyReturns();
+            if (r.length == 0) {          // fewer than 2 prices: nothing to average
+                mu[i] = 0;
+                continue;
+            }
+
+            double sum = 0;
+            for (int t = 0; t < r.length; t++) {
+                sum += r[t];
+            }
+            mu[i] = (sum / r.length) * MONTHS_PER_YEAR;
+        }
+        return mu;
     }
 
     /**
