@@ -1,13 +1,140 @@
 package my.edu.um.adwise.ui.screens;
 
 import javafx.scene.Parent;
+import javafx.scene.chart.PieChart;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import my.edu.um.adwise.exception.AdWiseException;
+import my.edu.um.adwise.model.asset.Asset;
+import my.edu.um.adwise.model.user.Investor;
+import my.edu.um.adwise.model.user.Screen;
+import my.edu.um.adwise.quant.OptimizerResult;
 import my.edu.um.adwise.ui.Router;
 
-/** Owner: A */
+/**
+ * Pick assets, let the optimiser propose weights, adjust them, then invest.
+ * Owner: A
+ */
 public class BuildView {
 
     public static Parent create(Router r) {
-        return Screens.todo("Build portfolio",
-            "Amount field -> r.app().parseAmount(). 'Propose' -> r.app().proposePortfolio(chosen, n) and show the weights in editable fields with a live PieChartCanvas. 'Invest' -> r.app().invest(chosen, weights, n, amount), then open My portfolio. Catches RiskProfileNotSet, InvalidAmount, AllocationLimit, RiskLimitExceeded, NonCompliantAsset, InsufficientData. Stretch: frontier scatter from OptimizerResult.sampleVols / sampleReturns.");
+        Investor inv = (Investor) r.app().currentUser();
+        Asset[] assets = r.app().browseAssets();
+
+        // ---- step 1: amount and assets ----
+        TextField amount = new TextField();
+        amount.setPromptText("Amount in RM (minimum 100)");
+        amount.setMaxWidth(260);
+        Label cash = Screens.note("Cash available: " + Screens.money(inv.getCash())
+                + (r.app().myPortfolio() == null ? ""
+                   : ", plus your current portfolio, which is sold first if you build a new one."));
+
+        CheckBox[] picks = new CheckBox[assets.length];
+        FlowPane pickBox = new FlowPane(12, 10);
+        for (int i = 0; i < assets.length; i++) {
+            picks[i] = new CheckBox(assets[i].getId() + "  ·  " + assets[i].typeCode()
+                    + (assets[i].isShariahCompliant() ? "" : "  (not Shariah)"));
+            picks[i].setPrefWidth(230);
+            pickBox.getChildren().add(picks[i]);
+        }
+        Label mode = Screens.note(inv.isShariahOnly()
+                ? "Shariah-only mode is on: only compliant assets are listed."
+                : "Shariah-only mode is off. Turn it on from the Dashboard or Browse screen.");
+
+        VBox step1 = new VBox(10, Screens.section("1. How much, and in what?"),
+                amount, cash, Screens.note("Pick at least 3 assets:"), pickBox, mode);
+        step1.getStyleClass().add("card");
+
+        // ---- step 2: proposal (filled in by Propose) ----
+        VBox step2 = new VBox(10);
+        Button propose = new Button("Propose weights");
+        propose.getStyleClass().add("primary");
+        propose.setOnAction(e -> {
+            int n = 0;
+            for (int i = 0; i < picks.length; i++) if (picks[i].isSelected()) n++;
+            Asset[] chosen = new Asset[n];
+            int k = 0;
+            for (int i = 0; i < picks.length; i++) if (picks[i].isSelected()) chosen[k++] = assets[i];
+            try {
+                OptimizerResult res = r.app().proposePortfolio(chosen, n);
+                showProposal(r, step2, chosen, n, res, amount);
+            } catch (AdWiseException ex) {
+                r.showError(ex);
+            }
+        });
+
+        return Screens.page("Build Portfolio", step1, propose, step2);
+    }
+
+    /** Editable weights, a pie that follows them, the optimiser's numbers, and Invest. */
+    private static void showProposal(Router r, VBox box, Asset[] chosen, int n,
+                                     OptimizerResult res, TextField amount) {
+        box.getChildren().clear();
+        box.getStyleClass().setAll("card");
+
+        String[] labels = new String[n];
+        for (int i = 0; i < n; i++) labels[i] = chosen[i].getId();
+
+        HBox chartHolder = new HBox(Screens.pie("Allocation", labels, res.weights, n));
+        GridPane grid = Screens.grid("Asset", "Type", "Weight %");
+        TextField[] fields = new TextField[n];
+        for (int i = 0; i < n; i++) {
+            fields[i] = new TextField(String.format("%.1f", res.weights[i] * 100));
+            fields[i].setPrefWidth(80);
+            fields[i].textProperty().addListener((obs, old, now) -> {
+                double[] w = readWeights(fields, n);
+                if (w != null) chartHolder.getChildren().setAll(Screens.pie("Allocation", labels, w, n));
+            });
+            Screens.row(grid, i + 1, new Label(chosen[i].getName()),
+                    new Label(chosen[i].typeCode()), fields[i]);
+        }
+
+        Label stats = new Label("Expected return " + Screens.pct(res.expectedReturn)
+                + " a year  ·  Volatility " + Screens.pct(res.volatility)
+                + "  ·  Sharpe ratio " + String.format("%.2f", res.sharpe));
+        stats.getStyleClass().add("result-text");
+        Label how = Screens.note("Picked from " + res.sampleCount + " random mixes that obey every rule "
+                + "(max 40% each, your profile's risk and equity limits). You can adjust the weights; "
+                + "they must add up to 100%.");
+
+        Button invest = new Button("Invest");
+        invest.getStyleClass().add("primary");
+        invest.setOnAction(e -> {
+            double[] w = readWeights(fields, n);
+            if (w == null) {
+                r.showInfo("Enter every weight as a number, for example 25.0.");
+                return;
+            }
+            try {
+                double amt = r.app().parseAmount(amount.getText());
+                r.app().invest(chosen, w, n, amt);
+                r.showInfo("Invested " + Screens.money(amt) + " in " + n + " assets.");
+                r.show(Screen.PORTFOLIO);
+            } catch (AdWiseException ex) {
+                r.showError(ex);
+            }
+        });
+
+        box.getChildren().addAll(Screens.section("2. Proposed portfolio"), stats,
+                new HBox(24, grid, chartHolder), how, invest);
+    }
+
+    /** Weight fields as fractions (25.0 -> 0.25), or null if any is not a number. */
+    private static double[] readWeights(TextField[] fields, int n) {
+        double[] w = new double[n];
+        for (int i = 0; i < n; i++) {
+            try {
+                w[i] = Double.parseDouble(fields[i].getText().trim()) / 100;
+            } catch (NumberFormatException ex) {
+                return null;
+            }
+        }
+        return w;
     }
 }

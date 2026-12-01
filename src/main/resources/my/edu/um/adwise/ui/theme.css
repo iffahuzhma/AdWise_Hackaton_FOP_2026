@@ -1,16 +1,136 @@
-/* AdWise theme. Owner: A */
-.root { -fx-font-family: "System"; -fx-font-size: 14px; -fx-background-color: #f6f6f3; }
-.title { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #111; }
-.page { -fx-padding: 28; }
-.card { -fx-background-color: white; -fx-padding: 18; -fx-background-radius: 6;
-        -fx-border-color: #dcdcd6; -fx-border-radius: 6; }
-.card-heading { -fx-font-weight: bold; -fx-font-size: 15px; }
-.sidebar { -fx-background-color: #1d2b36; -fx-padding: 16 10; -fx-pref-width: 190; }
-.sidebar-user { -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 0 0 12 6; }
-.nav, .nav-active { -fx-background-color: transparent; -fx-text-fill: #d7e0e7;
-                    -fx-alignment: center-left; -fx-padding: 9 10; }
-.nav:hover { -fx-background-color: #2a3c4a; }
-.nav-active { -fx-background-color: #ffe600; -fx-text-fill: #111; -fx-font-weight: bold; }
-.primary { -fx-background-color: #1d2b36; -fx-text-fill: white; -fx-font-weight: bold; }
-.disclaimer { -fx-background-color: #ffe600; -fx-padding: 6 16; }
+/* AdWise theme: white, blue and yellow. Owner: A */
+
+.root {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-background-color: #F4F7FB;
+    -fx-accent: #0F3D91;
+    -fx-focus-color: #F2B705;
+    -fx-faint-focus-color: transparent;
+}
+
+.label { -fx-text-fill: #1F2A37; }
+
+/* Page layout */
+.page { -fx-padding: 28; -fx-background-color: #F4F7FB; }
+.disclaimer {
+    -fx-background-color: #0F3D91;
+    -fx-padding: 10 20;
+    -fx-border-color: transparent transparent #F2B705 transparent;
+    -fx-border-width: 0 0 4 0;
+}
+.disclaimer .label { -fx-text-fill: #C9D6F0; -fx-font-size: 13px; }
+.brand { -fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold; }
+
+/* Text styles */
+.title {
+    -fx-text-fill: #0A2A5E;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 6 0;
+    -fx-border-color: transparent transparent #F2B705 transparent;
+    -fx-border-width: 0 0 3 0;
+}
+.section-title { -fx-text-fill: #0A2A5E; -fx-font-size: 17px; -fx-font-weight: bold; }
+.result-text { -fx-text-fill: #0F3D91; -fx-font-size: 16px; -fx-font-weight: bold; }
+.error-text { -fx-text-fill: #B3261E; }
+.success-text { -fx-text-fill: #0F3D91; -fx-font-weight: bold; }
+.note-text { -fx-text-fill: #5B6B82; -fx-font-size: 12px; }
+.table-head { -fx-text-fill: #0A2A5E; -fx-font-weight: bold; }
+.status-ok { -fx-text-fill: #0F3D91; }
+.status-bad { -fx-text-fill: #B3261E; -fx-font-weight: bold; }
 .todo { -fx-text-fill: #8a5a00; -fx-font-size: 15px; }
+
+/* Buttons */
+.button {
+    -fx-background-color: #0F3D91;
+    -fx-text-fill: white;
+    -fx-background-radius: 3;
+    -fx-padding: 8 18 8 18;
+    -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: #0A2A5E; }
+.button:pressed { -fx-background-color: #F2B705; -fx-text-fill: #0A2A5E; }
+.button:focused {
+    -fx-border-color: #F2B705;
+    -fx-border-width: 2;
+    -fx-border-radius: 3;
+}
+.primary { -fx-background-color: #F2B705; -fx-text-fill: #0A2A5E; -fx-font-weight: bold; }
+.primary:hover { -fx-background-color: #FFD966; }
+
+/* Sidebar (after .button so it wins) */
+.sidebar { -fx-background-color: #0A2A5E; -fx-padding: 16 10; -fx-pref-width: 190; }
+.sidebar-user { -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 0 0 12 6; }
+.nav, .nav-active {
+    -fx-background-color: transparent;
+    -fx-text-fill: #C9D6F0;
+    -fx-alignment: center-left;
+    -fx-padding: 9 10;
+    -fx-border-width: 0;
+}
+.nav:hover { -fx-background-color: #0F3D91; }
+.nav-active { -fx-background-color: #F2B705; -fx-text-fill: #0A2A5E; -fx-font-weight: bold; }
+
+/* Inputs */
+.text-field, .password-field {
+    -fx-background-color: white;
+    -fx-border-color: #B8C4D9;
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+    -fx-padding: 7 10 7 10;
+}
+.text-field:focused, .password-field:focused { -fx-border-color: #0F3D91; }
+.combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #B8C4D9;
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+}
+.radio-button .dot { -fx-background-color: #0F3D91; }
+.check-box .mark { -fx-background-color: #0F3D91; }
+
+/* Tables */
+.table-view { -fx-background-color: white; -fx-border-color: #B8C4D9; }
+.table-view .column-header-background { -fx-background-color: #0F3D91; }
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: #0F3D91;
+    -fx-border-color: transparent #3B5FA8 transparent transparent;
+}
+.table-view .column-header .label { -fx-text-fill: white; -fx-font-weight: bold; }
+.table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #E3E8F0 transparent;
+    -fx-cell-size: 32;
+}
+.table-row-cell:odd { -fx-background-color: #F7F9FC; }
+.table-row-cell:selected { -fx-background-color: #FFF1B8; }
+.table-row-cell:empty { -fx-background-color: white; }
+.table-cell { -fx-text-fill: #1F2A37; -fx-alignment: CENTER-LEFT; -fx-padding: 0 10 0 10; }
+.table-row-cell:selected .table-cell { -fx-text-fill: #0A2A5E; }
+
+/* Cards (WhyCard, forms, the login box) */
+.card {
+    -fx-background-color: white;
+    -fx-border-color: #D3DBE8 #D3DBE8 #D3DBE8 #F2B705;
+    -fx-border-width: 1 1 1 4;
+    -fx-padding: 12 14 12 14;
+}
+.card-heading { -fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #0A2A5E; }
+
+/* Scrolling */
+.scroll-pane { -fx-background-color: transparent; -fx-background: #F4F7FB; }
+.scroll-pane > .viewport { -fx-background-color: transparent; }
+
+/* Charts */
+.chart-title { -fx-text-fill: #0A2A5E; -fx-font-size: 16px; -fx-font-weight: bold; }
+.chart-legend { -fx-background-color: white; -fx-border-color: #D3DBE8; -fx-padding: 8; }
+.chart-pie { -fx-background-color: -fx-pie-color; }
+.default-color0.chart-pie { -fx-pie-color: #0F3D91; }
+.default-color1.chart-pie { -fx-pie-color: #F2B705; }
+.default-color2.chart-pie { -fx-pie-color: #3B6FC4; }
+.default-color3.chart-pie { -fx-pie-color: #FFD966; }
+.default-color4.chart-pie { -fx-pie-color: #6E9BE0; }
+.default-color5.chart-pie { -fx-pie-color: #C99700; }
+.default-color6.chart-pie { -fx-pie-color: #A9C3F0; }
+.default-color7.chart-pie { -fx-pie-color: #8FA9D6; }

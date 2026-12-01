@@ -47,6 +47,12 @@ public class Router {
         root.setCenter(content(screen));
     }
 
+    /** The create-account form; not in any menu because nobody is logged in yet. */
+    public void showRegister() {
+        root.setLeft(null);
+        root.setCenter(RegisterView.create(this));
+    }
+
     /** First screen of the logged-in user's menu. */
     public void home() {
         show(app.currentUser().getMenu()[0]);

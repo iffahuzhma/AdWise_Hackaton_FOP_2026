@@ -6,52 +6,45 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.exception.AdWiseException;
 import my.edu.um.adwise.ui.Router;
 
 /**
- * Log in or register. Shows the pattern every screen follows:
+ * Log in. Shows the pattern every screen follows:
  * call the facade inside try, catch AdWiseException, hand it to router.showError().
  * Owner: A
  */
 public class LoginView {
 
     public static Parent create(Router r) {
-        Label title = new Label("AdWise");
+        Label title = new Label("AdWise Login");
         title.getStyleClass().add("title");
         Label sub = new Label("A Shariah-aware robo-advisor for students");
 
         TextField user = new TextField();
         user.setPromptText("Username");
         PasswordField pass = new PasswordField();
-        pass.setPromptText("Password (at least 6 characters)");
+        pass.setPromptText("Password");
 
         Button login = new Button("Log in");
         login.setDefaultButton(true);
-        login.getStyleClass().add("primary");
+        login.setMaxWidth(Double.MAX_VALUE);
         login.setOnAction(e -> {
             try {
-                r.app().login(user.getText(), pass.getText());
+                r.app().login(user.getText().trim(), pass.getText());
                 r.home();
             } catch (AdWiseException ex) {
                 r.showError(ex);
             }
         });
 
-        Button register = new Button("Create account");
-        register.setOnAction(e -> {
-            try {
-                r.app().register(user.getText(), pass.getText());
-                r.home();
-            } catch (AdWiseException ex) {
-                r.showError(ex);
-            }
-        });
+        Button register = new Button("Register new account");
+        register.setMaxWidth(Double.MAX_VALUE);
+        register.setOnAction(e -> r.showRegister());
 
-        VBox form = new VBox(10, title, sub, user, pass, new HBox(10, login, register));
-        form.setMaxWidth(360);
+        VBox form = new VBox(12, title, sub, user, pass, login, register);
+        form.setMaxWidth(340);
         form.getStyleClass().add("card");
         VBox page = new VBox(form);
         page.setAlignment(Pos.CENTER);
