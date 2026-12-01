@@ -19,6 +19,9 @@ public abstract class RiskProfile {
     /** One sentence of advice shown on the dashboard and used by the explainer. */
     public abstract String getAdvice();
 
+    /** How strongly this investor dislikes risk; higher means safer portfolios. */
+    public abstract double riskAversion();
+
     /** Quiz score 5-11 Conservative, 12-18 Moderate, 19-25 Aggressive. */
     public static RiskProfile fromScore(int score) {
         if (score <= 11) return new Conservative();

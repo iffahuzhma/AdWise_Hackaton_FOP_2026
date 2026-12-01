@@ -31,6 +31,7 @@ public class Optimizer {
 
         double[] best = null;
         double bestSharpe = Double.NEGATIVE_INFINITY, bestRet = 0, bestVol = 0;
+        double bestScore = Double.NEGATIVE_INFINITY;
         double[] sampleVols = new double[simulations];
         double[] sampleReturns = new double[simulations];
         int sampleCount = 0;
@@ -57,12 +58,14 @@ public class Optimizer {
 
             double ret = Stats.portfolioReturn(w, mu, n);
             double sharpe = (ret - riskFree) / vol;             // 5. Sharpe ratio
+            double score = ret - 0.5 * profile.riskAversion() * vol * vol;   // risk appetite
 
             sampleVols[sampleCount] = vol;                      // 6. keep for the frontier chart
             sampleReturns[sampleCount] = ret;
             sampleCount++;
 
-            if (sharpe > bestSharpe) {                          // best so far: copy it
+            if (score > bestScore) {                            // best so far: copy it
+                bestScore = score;
                 bestSharpe = sharpe;
                 bestRet = ret;
                 bestVol = vol;
