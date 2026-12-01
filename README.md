@@ -29,8 +29,8 @@ winget install Git.Git
 Get the code and run it:
 
 ```powershell
-git clone https://github.com/beeengs/AdWise.git
-cd AdWise
+git clone https://github.com/iffahuzhma/AdWise_Hackaton_FOP_2026.git
+cd AdWise_Hackaton_FOP_2026
 .\mvnw.cmd javafx:run
 ```
 
