@@ -40,8 +40,10 @@ public class Portfolio {
 
     /** Share of the current value held in stocks and REITs (rule 7). */
     public double equityShare() {
-        // TODO(B): sum currentWeight(i) for holdings whose asset isEquity().
-        return 0;
+        double share = 0;
+        for (int i = 0; i < holdingCount; i++)
+            if (holdings[i].getAsset().isEquity()) share += currentWeight(i);
+        return share;
     }
 
     public String toFileLine() {

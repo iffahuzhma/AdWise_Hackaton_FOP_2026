@@ -16,6 +16,7 @@ public class Optimizer {
     private final double riskFree;
     private final long seed;
 
+    
     public Optimizer(int simulations, double riskFree, long seed) {
         this.simulations = simulations;
         this.riskFree = riskFree;
@@ -28,19 +29,57 @@ public class Optimizer {
         double[] mu = Stats.annualMeans(assets, n);
         double[][] cov = Stats.annualCovariance(assets, n);
 
-        // TODO(B):
-        // for s in 0..simulations-1:
-        //   1. w[i] = -Math.log(rng.nextDouble()), then divide each by the sum
-        //      (this samples evenly over all weight mixes)
-        //   2. skip if any w[i] > MAX_WEIGHT
-        //   3. skip if the equity share (sum of w[i] where assets[i].isEquity())
-        //      > profile.maxEquityShare()
-        //   4. vol = Stats.portfolioVolatility(w, cov, n); skip if > profile.maxVolatility()
-        //   5. ret = Stats.portfolioReturn(w, mu, n); sharpe = (ret - riskFree) / vol
-        //   6. record (vol, ret) for the frontier chart; keep a copy of w if sharpe is the best so far
-        // If nothing survived, throw:
-        throw new RiskLimitExceededException(
-                "No mix of these assets fits a " + profile.name().toLowerCase()
-                + " risk limit. Add a lower-risk asset such as a sukuk or money market fund.");
+        double[] best = null;
+        double bestSharpe = Double.NEGATIVE_INFINITY, bestRet = 0, bestVol = 0;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        double[] sampleVols = new double[simulations];
+        double[] sampleReturns = new double[simulations];
+        int sampleCount = 0;
+        double[] w = new double[n];
+
+        for (int s = 0; s < simulations; s++) {
+            // 1. random weights that add up to 1
+            double total = 0;
+            for (int i = 0; i < n; i++) {
+                w[i] = -Math.log(rng.nextDouble());
+                total += w[i];
+            }
+            boolean ok = true;
+            double equity = 0;
+            for (int i = 0; i < n; i++) {
+                w[i] = w[i] / total;
+                if (w[i] > MAX_WEIGHT) ok = false;              // 2. rule 4: max 40%
+                if (assets[i].isEquity()) equity += w[i];
+            }
+            if (!ok || equity > profile.maxEquityShare()) continue;   // 3. rule 7: equity
+
+            double vol = Stats.portfolioVolatility(w, cov, n);
+            if (vol > profile.maxVolatility()) continue;        // 4. rule 7: volatility
+
+            double ret = Stats.portfolioReturn(w, mu, n);
+            double sharpe = (ret - riskFree) / vol;             // 5. Sharpe ratio
+            double score = ret - 0.5 * profile.riskAversion() * vol * vol;   // risk appetite
+
+            sampleVols[sampleCount] = vol;                      // 6. keep for the frontier chart
+            sampleReturns[sampleCount] = ret;
+            sampleCount++;
+
+            if (score > bestScore) {                            // best so far: copy it
+                bestScore = score;
+                bestSharpe = sharpe;
+                bestRet = ret;
+                bestVol = vol;
+                best = new double[n];
+                for (int i = 0; i < n; i++) best[i] = w[i];
+            }
+        }
+
+        if (best == null) {
+            throw new RiskLimitExceededException(
+                    "No mix of these assets fits a " + profile.name().toLowerCase()
+                    + " risk limit. Add a lower-risk asset such as a sukuk or money market fund.");
+        }
+        return new OptimizerResult(best, bestRet, bestVol, bestSharpe,
+                                   sampleVols, sampleReturns, sampleCount);
     }
 }

@@ -6,4 +6,5 @@ public class Conservative extends RiskProfile {
     @Override public double maxVolatility() { return 0.06; }
     @Override public double maxEquityShare() { return 0.30; }
     @Override public String getAdvice() { return "You value safety, so most of your money sits in steady funds."; }
+    @Override public double riskAversion() { return 10.0; }
 }

@@ -22,8 +22,15 @@ public class TransactionStore {
 
     /** All transactions of one user, newest first. */
     public Transaction[] forUser(String userId) {
-        // TODO(B): count the matches, make an array of that size, fill it newest first.
-        return new Transaction[0];
+        int matches = 0;
+        for (int i = 0; i < transactionCount; i++)
+            if (transactions[i].getUserId().equals(userId)) matches++;
+
+        Transaction[] out = new Transaction[matches];
+        int k = 0;
+        for (int i = transactionCount - 1; i >= 0; i--)      // newest first
+            if (transactions[i].getUserId().equals(userId)) out[k++] = transactions[i];
+        return out;
     }
 
     public int count() { return transactionCount; }

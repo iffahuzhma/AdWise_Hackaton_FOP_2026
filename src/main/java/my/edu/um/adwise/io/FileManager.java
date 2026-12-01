@@ -8,6 +8,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
+import my.edu.um.adwise.model.asset.Asset;
+import my.edu.um.adwise.model.asset.BondFund;
+import my.edu.um.adwise.model.asset.MoneyMarketFund;
+import my.edu.um.adwise.model.asset.PriceSeries;
+import my.edu.um.adwise.model.asset.Reit;
+import my.edu.um.adwise.model.asset.Stock;
+import my.edu.um.adwise.model.portfolio.Holding;
+import my.edu.um.adwise.model.portfolio.Portfolio;
+import my.edu.um.adwise.model.portfolio.Transaction;
 import my.edu.um.adwise.model.profile.RiskProfile;
 import my.edu.um.adwise.model.user.Admin;
 import my.edu.um.adwise.model.user.Investor;
@@ -73,43 +82,121 @@ public class FileManager {
 
     // ---------- assets.txt and prices.txt ----------
 
+    private static final String ASSETS_HEADER =
+            "# TYPE|id|name|sector|shariah|status\n"
+            + "# TYPE is STOCK, REIT, BOND or MMF. shariah is COMPLIANT or NON_COMPLIANT. "
+            + "status is ACTIVE or INACTIVE.";
+    private static final String PRICES_HEADER =
+            "# id|startMonth|p1|p2|...   (monthly prices, oldest first; at least 13, aim for 36)";
+
     public void loadAssets(AssetStore assets) {
-        // TODO(C): read assets.txt; make a Stock, Reit, BondFund or MoneyMarketFund
-        //          from the TYPE field (STOCK, REIT, BOND, MMF) and add it to the store.
+        String[] lines = readLines("assets.txt");
+        for (int i = 0; i < lines.length; i++) {
+            String[] f = lines[i].split("\\|");
+            try {
+                boolean compliant = f[4].equals("COMPLIANT");
+                boolean active = f[5].equals("ACTIVE");
+                Asset a;
+                if (f[0].equals("STOCK"))     a = new Stock(f[1], f[2], f[3], compliant, active);
+                else if (f[0].equals("REIT")) a = new Reit(f[1], f[2], f[3], compliant, active);
+                else if (f[0].equals("BOND")) a = new BondFund(f[1], f[2], f[3], compliant, active);
+                else if (f[0].equals("MMF"))  a = new MoneyMarketFund(f[1], f[2], f[3], compliant, active);
+                else throw new IllegalArgumentException("unknown type " + f[0]);
+                if (assets.findById(a.getId()) != null)
+                    throw new IllegalArgumentException("duplicate id " + a.getId());
+                assets.add(a);
+            } catch (RuntimeException e) {
+                System.err.println("Skipped bad line in assets.txt: " + lines[i]);
+            }
+        }
     }
 
+    /** Call after loadAssets(): each line is matched to its asset by id. */
     public void loadPrices(AssetStore assets) {
-        // TODO(C): read prices.txt; for each line find the asset by id, build a
-        //          PriceSeries(startMonth), add() every price, then asset.setPrices(series).
+        String[] lines = readLines("prices.txt");
+        for (int i = 0; i < lines.length; i++) {
+            String[] f = lines[i].split("\\|");
+            try {
+                Asset a = assets.findById(f[0]);
+                if (a == null) throw new IllegalArgumentException("no asset " + f[0]);
+                PriceSeries series = new PriceSeries(f[1]);
+                for (int k = 2; k < f.length; k++) series.add(Double.parseDouble(f[k]));
+                a.setPrices(series);
+            } catch (RuntimeException e) {
+                System.err.println("Skipped bad line in prices.txt: " + lines[i]);
+            }
+        }
     }
 
     public void saveAssets(AssetStore assets) {
-        // TODO(C): one asset.toFileLine() per asset, with the format comment on top.
+        String[] lines = new String[assets.count()];
+        for (int i = 0; i < assets.count(); i++) lines[i] = assets.get(i).toFileLine();
+        writeLines("assets.txt", ASSETS_HEADER, lines);
     }
 
     public void savePrices(AssetStore assets) {
-        // TODO(C): asset.getId() + "|" + asset.getPrices().toFileLine() per asset.
+        String[] lines = new String[assets.count()];
+        for (int i = 0; i < assets.count(); i++) {
+            Asset a = assets.get(i);
+            lines[i] = a.getId() + "|" + a.getPrices().toFileLine();
+        }
+        writeLines("prices.txt", PRICES_HEADER, lines);
     }
 
     // ---------- portfolios.txt ----------
 
+    private static final String PORTFOLIOS_HEADER =
+            "# userId|invested|date|assetId:targetWeight:units|assetId:targetWeight:units|...";
+
+    /** Call after loadAssets(): each holding is matched to its asset by id. */
     public void loadPortfolios(PortfolioStore portfolios, AssetStore assets) {
-        // TODO(C): userId|invested|date|assetId:weight:units|...
-        //          split each holding field on ":" and look the asset up by id.
+        String[] lines = readLines("portfolios.txt");
+        for (int i = 0; i < lines.length; i++) {
+            String[] f = lines[i].split("\\|");
+            try {
+                Portfolio p = new Portfolio(f[0], Double.parseDouble(f[1]), f[2]);
+                for (int k = 3; k < f.length; k++) {
+                    String[] h = f[k].split(":");
+                    Asset a = assets.findById(h[0]);
+                    if (a == null) throw new IllegalArgumentException("no asset " + h[0]);
+                    p.addHolding(new Holding(a, Double.parseDouble(h[1]), Double.parseDouble(h[2])));
+                }
+                portfolios.put(p);
+            } catch (RuntimeException e) {
+                System.err.println("Skipped bad line in portfolios.txt: " + lines[i]);
+            }
+        }
     }
 
     public void savePortfolios(PortfolioStore portfolios) {
-        // TODO(C): one portfolio.toFileLine() per portfolio.
+        String[] lines = new String[portfolios.count()];
+        for (int i = 0; i < portfolios.count(); i++) lines[i] = portfolios.get(i).toFileLine();
+        writeLines("portfolios.txt", PORTFOLIOS_HEADER, lines);
     }
 
     // ---------- transactions.txt ----------
 
+    private static final String TRANSACTIONS_HEADER =
+            "# txId|userId|date|type|amount|detail     (type is INVEST or REBALANCE)";
+
     public void loadTransactions(TransactionStore transactions) {
-        // TODO(C)
+        String[] lines = readLines("transactions.txt");
+        for (int i = 0; i < lines.length; i++) {
+            String[] f = lines[i].split("\\|");
+            try {
+                String detail = f.length > 5 ? f[5] : "";
+                transactions.add(new Transaction(f[0], f[1], f[2], f[3],
+                        Double.parseDouble(f[4]), detail));
+            } catch (RuntimeException e) {
+                System.err.println("Skipped bad line in transactions.txt: " + lines[i]);
+            }
+        }
     }
 
     public void saveTransactions(TransactionStore transactions) {
-        // TODO(C)
+        String[] lines = new String[transactions.count()];
+        for (int i = 0; i < transactions.count(); i++) lines[i] = transactions.get(i).toFileLine();
+        writeLines("transactions.txt", TRANSACTIONS_HEADER, lines);
     }
 
     // ---------- helpers ----------

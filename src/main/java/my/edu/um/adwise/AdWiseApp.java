@@ -121,7 +121,8 @@ public class AdWiseApp {
     }
 
     public double parseAmount(String text) throws InvalidAmountException {
-        return portfolioService.parseAmount(investor(), text);
+        Investor inv = investor();
+        return portfolioService.parseAmount(inv, portfolios.findByOwner(inv.getId()), text);
     }
 
     public OptimizerResult proposePortfolio(Asset[] chosen, int n)
@@ -130,15 +131,20 @@ public class AdWiseApp {
         return portfolioService.propose(investor(), chosen, n);
     }
 
+    /**
+     * Buys a new portfolio. If the investor already has one, it is sold back into
+     * cash first, so no money is lost.
+     */
     public Portfolio invest(Asset[] chosen, double[] weights, int n, double amount)
             throws RiskProfileNotSetException, NonCompliantAssetException, InsufficientDataException,
-                   AllocationLimitException, RiskLimitExceededException {
+                   AllocationLimitException, RiskLimitExceededException, InvalidAmountException {
         Investor inv = investor();
         String today = LocalDate.now().toString();
-        Portfolio p = portfolioService.invest(inv, chosen, weights, n, amount, today);
+        Portfolio existing = portfolios.findByOwner(inv.getId());
+        Portfolio p = portfolioService.invest(inv, existing, chosen, weights, n, amount, today);
         portfolios.put(p);
         transactions.add(new Transaction(transactions.nextId(), inv.getId(), today,
-                "INVEST", amount, n + " holdings"));
+                "INVEST", amount, (existing == null ? "" : "rebuilt, ") + n + " holdings"));
         saveAfterTrade();
         return p;
     }
