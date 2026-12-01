@@ -1,5 +1,6 @@
 package my.edu.um.adwise.service;
 
+import my.edu.um.adwise.model.portfolio.Holding;
 import my.edu.um.adwise.model.portfolio.Portfolio;
 
 /** Rule 9: finds drift and restores target weights. Owner: B (D takes over if B is behind) */
@@ -23,7 +24,11 @@ public class RebalanceService {
 
     /** Resets every holding's units so it matches its target weight at today's prices. */
     public void rebalance(Portfolio p, String today) {
-        // TODO(B): total = p.totalValue(); units_i = total * target_i / latest price_i;
-        //          p.setDate(today)
+        double total = p.totalValue();
+        for (int i = 0; i < p.count(); i++) {
+            Holding h = p.get(i);
+            h.setUnits(total * h.getTargetWeight() / h.getAsset().getPrices().latest());
+        }
+        p.setDate(today);
     }
 }

@@ -17,6 +17,7 @@ import my.edu.um.adwise.model.user.Investor;
 import my.edu.um.adwise.model.user.User;
 import my.edu.um.adwise.quant.Optimizer;
 import my.edu.um.adwise.quant.OptimizerResult;
+import my.edu.um.adwise.quant.Stats;
 import my.edu.um.adwise.service.*;
 import my.edu.um.adwise.store.*;
 
@@ -48,14 +49,16 @@ public class AdWiseApp {
     private final Explainer rules = new RuleBasedExplainer();
     private String lastExplainerLabel = "";
 
+    private final double riskFree;
     private User current;
 
     public AdWiseApp(String dataDir) {
         Config config = new Config(dataDir + "/config.txt");
         files = new FileManager(dataDir);
+        riskFree = config.getDouble("RISK_FREE", 0.03);
         portfolioService = new PortfolioService(new Optimizer(
                 config.getInt("SIMULATIONS", 20000),
-                config.getDouble("RISK_FREE", 0.03),
+                riskFree,
                 config.getInt("SEED", 42)));
         llm = new LlmExplainer(config.get("LLM_API_URL", ""),
                 config.get("LLM_API_KEY", ""), config.get("LLM_MODEL", ""));
@@ -151,6 +154,24 @@ public class AdWiseApp {
 
     public Portfolio myPortfolio() {
         return portfolios.findByOwner(investor().getId());
+    }
+
+    /**
+     * {expected return, volatility, Sharpe ratio} of a portfolio at its current
+     * weights, all yearly. Sharpe is 0 when volatility is 0.
+     */
+    public double[] portfolioStats(Portfolio p) {
+        int n = p.count();
+        Asset[] held = new Asset[n];
+        double[] w = new double[n];
+        for (int i = 0; i < n; i++) {
+            held[i] = p.get(i).getAsset();
+            w[i] = p.currentWeight(i);
+        }
+        double ret = Stats.portfolioReturn(w, Stats.annualMeans(held, n), n);
+        double vol = Stats.portfolioVolatility(w, Stats.annualCovariance(held, n), n);
+        double sharpe = vol > 0 ? (ret - riskFree) / vol : 0;
+        return new double[] { ret, vol, sharpe };
     }
 
     // ---------------- AI explainer ----------------
