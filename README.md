@@ -71,19 +71,44 @@ src/main/java/my/edu/um/adwise/
 src/main/resources/.../ui/theme.css
 ```
 
-## What is done and what is yours
+## Checking the maths
 
-Already working: the folder layout, all three inheritance hierarchies, the array stores,
-all 10 exception classes, register / login with SHA-256 hashing, the risk quiz,
-`users.txt` load and save, the facade, the seeded RNG, and the login screen and router.
-
-Everything else is marked with its owner. List your own tasks with:
+`QuantCheck` compares the quant engine with figures worked out by hand in a spreadsheet
+(the same prices are in `docs/quantcheck-prices.csv`). It should print `17 passed, 0 failed`.
 
 ```bash
-grep -rn "TODO(A)" src
+./mvnw -q compile
+java -cp target/classes my.edu.um.adwise.quant.QuantCheck
 ```
 
-Use `TODO(B)`, `TODO(C)` or `TODO(D)` for the other members.
+## What is done and what is left
+
+Done and working:
+
+- **GUI:** login, register, dashboard, risk quiz, browse assets, build a portfolio with a live
+  pie chart, your portfolio with "why these assets?" cards, rebalance, transactions, and the
+  admin's asset manager and investor list.
+- **Backend:** SHA-256 login, the risk quiz, the Monte Carlo optimiser (20,000 draws, seed 42)
+  with every allocation and risk rule, investing, rebalancing and the transaction history.
+- **Files:** all five data files load at start and are saved after every change, so
+  everything is still there after a restart.
+- **AI:** the ILMU explainer, with the rule-based explainer as the offline fallback.
+- **Checks:** `QuantCheck` (17 checks, all passing).
+
+Still to do:
+
+| Who | What | Due |
+|---|---|---|
+| C | Replace the 4 sample assets in `data/assets.txt` and `data/prices.txt` with 10-12 real ones, 36 monthly prices each, Shariah status from the Securities Commission list. Include 3-4 sukuk or money market funds: with only 1-2, a Conservative investor can't build any portfolio. | |
+| C | Report and class diagram | Sat 5 Dec |
+| D | Spreadsheet screenshot next to the `QuantCheck` output, for the report | with the report |
+| Everyone | The 5-7 minute video: each member presents their own part | Thu 10 Dec |
+
+Anything still unfinished in the code is marked `TODO(A)` to `TODO(D)`:
+
+```bash
+grep -rn "TODO" src data
+```
 
 | Member | Role | Owns |
 |---|---|---|

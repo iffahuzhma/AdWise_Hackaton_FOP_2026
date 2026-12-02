@@ -39,6 +39,11 @@ public class Optimizer {
 
         for (int s = 0; s < simulations; s++) {
             // 1. random weights that add up to 1
+            //    -log(random) gives mostly small numbers and a few big ones, so some
+            //    draws lean heavily on 2 or 3 assets. Plain random numbers all land
+            //    near the average, so almost no draw is mostly sukuk or mostly shares.
+            //    (Tested on 12 assets: 393 Moderate draws passed the rules this way,
+            //    only 12 with plain random numbers.)
             double total = 0;
             for (int i = 0; i < n; i++) {
                 w[i] = -Math.log(rng.nextDouble());

@@ -55,6 +55,10 @@ public class PortfolioView {
         }
 
         // ---- why cards, loaded in the background ----
+        // Asking the AI can take a few seconds. If we waited here, the whole window
+        // would freeze, so a Task runs explain() on a second thread.
+        // call() runs on that thread. setOnSucceeded runs back on the screen's
+        // thread once the answer arrives, and fills in the cards.
         VBox cards = new VBox(8, new Label("Generating explanations..."));
         Label source = Screens.note("");
         Task<String[]> task = new Task<>() {

@@ -103,14 +103,22 @@ public class LlmExplainer implements Explainer {
 
     /** Reads choices[0].message.content out of the reply, and drops any <think> block. */
     static String extractContent(String json) throws IOException {
+        // The reply looks like  {... "message": {... "content": "TNB: reason\nKLCC: reason"} ...}
+        // 1. find "message", then the "content" key after it
         int msg = json.indexOf("\"message\"");
-        int key = msg < 0 ? -1 : json.indexOf("\"content\"", msg);
+        if (msg < 0) throw new IOException("Reply has no message content");
+        int key = json.indexOf("\"content\"", msg);
         if (key < 0) throw new IOException("Reply has no message content");
+
+        // 2. skip the colon and any spaces; the text must start with a quote
         int i = json.indexOf(':', key) + 1;
         while (i < json.length() && Character.isWhitespace(json.charAt(i))) i++;
         if (i >= json.length() || json.charAt(i) != '"') throw new IOException("Empty reply");
 
+        // 3. read the text up to its closing quote
         String text = readJsonString(json, i);
+
+        // 4. some models "think" first inside <think>...</think>: keep only what comes after
         int endThink = text.indexOf("</think>");
         if (endThink >= 0) text = text.substring(endThink + "</think>".length());
         return text.trim();
@@ -141,7 +149,11 @@ public class LlmExplainer implements Explainer {
         return line.replace("**", "").trim();
     }
 
-    /** Reads a JSON string starting at the opening quote, decoding escapes. */
+    /**
+     * Reads a JSON string starting at its opening quote, one character at a time.
+     * Inside a JSON string a backslash starts an escape: \n is a new line, \" is a
+     * quote, and \u0041 is a character written as 4 hexadecimal digits.
+     */
     private static String readJsonString(String json, int quote) throws IOException {
         StringBuilder sb = new StringBuilder();
         int i = quote + 1;
@@ -149,7 +161,8 @@ public class LlmExplainer implements Explainer {
             char c = json.charAt(i);
             if (c == '"') return sb.toString();
             if (c == '\\' && i + 1 < json.length()) {
-                char e = json.charAt(++i);
+                i++;                                // look at the character after the backslash
+                char e = json.charAt(i);
                 switch (e) {
                     case 'n': sb.append('\n'); break;
                     case 't': sb.append('\t'); break;
