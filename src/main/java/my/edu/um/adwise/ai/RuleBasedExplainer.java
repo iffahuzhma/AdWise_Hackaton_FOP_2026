@@ -9,11 +9,11 @@ import my.edu.um.adwise.quant.Stats;
  * Offline fallback. The marker will probably run without an API key,
  * so this is the version they see.
  *
- * Each line says what the holding is, what it does in the portfolio, how much
+ * Each line says what the holding does in the portfolio, how much
  * its price moved in a year (its volatility, sqrt of its own covariance), and
  * how that compares with the volatility limit of the investor's profile.
  * Example:
- *   "Sukuk fund, 30%. Steadies the portfolio: its price moves far less than
+ *   "Steadies the portfolio: its price moves far less than
  *    shares. Its price moved about 1.2% a year, well inside the 6% limit of a
  *    Conservative profile."
  * Owner: D
@@ -26,8 +26,8 @@ public class RuleBasedExplainer implements Explainer {
         for (int i = 0; i < p.count(); i++) {
             Asset a = p.get(i).getAsset();
             int pct = (int) Math.round(p.get(i).getTargetWeight() * 100);
-            lines[i] = a.getName() + ", " + pct + "%. " + a.roleInPortfolio()
-                    + volatilityNote(a, pct, profile);
+            // the card heading already shows the name and weight, so start with the reason
+            lines[i] = a.roleInPortfolio() + volatilityNote(a, pct, profile);
         }
         return lines;
     }
