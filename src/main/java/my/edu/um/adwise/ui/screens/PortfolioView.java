@@ -5,7 +5,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.model.asset.Asset;
 import my.edu.um.adwise.model.portfolio.Holding;
@@ -25,7 +25,7 @@ public class PortfolioView {
     public static Parent create(Router r) {
         Portfolio p = r.app().myPortfolio();
         if (p == null) {
-            Button build = new Button("Build a portfolio");
+            Button build = Screens.primary("Build a portfolio");
             build.setOnAction(e -> r.show(Screen.BUILD));
             return Screens.page("Your Portfolio", new Label("You have no portfolio yet."), build);
         }
@@ -45,9 +45,12 @@ public class PortfolioView {
         for (int i = 0; i < n; i++) {
             Holding h = p.get(i);
             Asset a = h.getAsset();
-            labels[i] = a.getId();
+            labels[i] = a.getName();
             weights[i] = p.currentWeight(i);
-            Screens.row(grid, i + 1, new Label(a.getName()), new Label(a.typeCode()),
+            Label name = new Label(a.getName());
+            name.setWrapText(true);
+            name.setMaxWidth(220);
+            Screens.row(grid, i + 1, name, new Label(a.typeCode()),
                     new Label(String.format("%.4f", h.getUnits())),
                     new Label(Screens.money(h.currentValue())),
                     new Label(Screens.pct(h.getTargetWeight())),
@@ -84,7 +87,7 @@ public class PortfolioView {
         t.start();
 
         return Screens.page("Your Portfolio", value, risk,
-                new HBox(24, grid, Screens.pie(labels, weights, n)),
+                new FlowPane(24, 16, grid, Screens.pie(labels, weights, n)),
                 Screens.section("Why these assets?"), cards, source);
     }
 }

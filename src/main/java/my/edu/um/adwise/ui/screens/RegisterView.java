@@ -19,16 +19,17 @@ public class RegisterView {
         title.getStyleClass().add("title");
 
         TextField user = new TextField();
-        user.setPromptText("Choose a username");
+        user.setPromptText("e.g. aisyah");
         PasswordField pass = new PasswordField();
-        pass.setPromptText("Choose a password (at least 6 characters)");
+        pass.setPromptText("At least 6 characters");
         PasswordField confirm = new PasswordField();
-        confirm.setPromptText("Confirm password");
+        confirm.setPromptText("Type it again");
 
         Label error = new Label();
         error.getStyleClass().add("error-text");
+        error.managedProperty().bind(error.textProperty().isNotEmpty());   // no gap when empty
 
-        Button register = new Button("Register");
+        Button register = Screens.primary("Create account");
         register.setDefaultButton(true);
         register.setMaxWidth(Double.MAX_VALUE);
         register.setOnAction(e -> {
@@ -50,7 +51,9 @@ public class RegisterView {
         back.setMaxWidth(Double.MAX_VALUE);
         back.setOnAction(e -> r.show(Screen.LOGIN));
 
-        VBox form = new VBox(12, title, user, pass, confirm, register, error, back);
+        VBox form = new VBox(12, title, Screens.field("Username", user),
+                Screens.field("Password", pass), Screens.field("Confirm password", confirm),
+                error, register, back);
         form.setMaxWidth(340);
         form.getStyleClass().add("card");
         VBox page = new VBox(form);

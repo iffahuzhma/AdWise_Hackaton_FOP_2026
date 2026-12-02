@@ -5,6 +5,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.ArcType;
 import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 
 /**
  * Pie chart drawn by hand on a Canvas. JavaFX's own PieChart needs an
@@ -38,14 +39,33 @@ public class PieChartCanvas extends Canvas {
             start -= sweep;
         }
 
-        g.setFont(Font.font(14));
+        Font font = Font.font(13);
+        g.setFont(font);
         double x = size + 30;
+        double room = getWidth() - x - 22;           // space left for the legend text
         for (int i = 0; i < n; i++) {
             double y = 20 + i * 24;
             g.setFill(COLORS[i % COLORS.length]);
             g.fillRect(x, y - 11, 14, 14);
             g.setFill(Color.web("#1F2A37"));
-            g.fillText(labels[i] + "  " + Math.round(100 * values[i] / total) + "%", x + 22, y);
+            String pct = "  " + Math.round(100 * values[i] / total) + "%";
+            g.fillText(fit(labels[i], pct, font, room) + pct, x + 22, y);
         }
+    }
+
+    /** Shortens a long name with "..." until the name and its percentage fit in the room. */
+    private static String fit(String name, String pct, Font font, double room) {
+        String s = name;
+        while (s.length() > 4 && width(s + pct, font) > room) {
+            name = name.substring(0, name.length() - 1);
+            s = name.trim() + "...";
+        }
+        return s;
+    }
+
+    private static double width(String s, Font font) {
+        Text t = new Text(s);
+        t.setFont(font);
+        return t.getLayoutBounds().getWidth();
     }
 }

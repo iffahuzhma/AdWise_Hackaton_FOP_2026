@@ -4,7 +4,6 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
-import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.model.portfolio.Portfolio;
 import my.edu.um.adwise.model.user.Investor;
@@ -19,7 +18,7 @@ public class DashboardView {
         Portfolio p = r.app().myPortfolio();
 
         Label profile = new Label("Risk profile: " + (inv.getProfile() == null
-                ? "not set yet. Take the risk quiz first." : inv.getProfile().name()));
+                ? "not set yet" : Screens.titleCase(inv.getProfile().name())));
         profile.getStyleClass().add("result-text");
         Label cash = new Label("Cash: " + Screens.money(inv.getCash()));
         Label value = new Label(p == null ? "Portfolio: none yet"
@@ -41,18 +40,24 @@ public class DashboardView {
             summary.getChildren().add(warn);
         }
 
-        FlowPane shortcuts = new FlowPane(10, 10,
-                go(r, "Take risk quiz", Screen.QUIZ),
-                go(r, "Browse assets", Screen.BROWSE),
-                go(r, "Build portfolio", Screen.BUILD),
-                go(r, "My portfolio", Screen.PORTFOLIO),
-                go(r, "Rebalance", Screen.REBALANCE));
+        // ---- one next step, depending on how far the investor has got ----
+        Button next;
+        if (inv.getProfile() == null) {
+            next = go(r, "Take the risk quiz", Screen.QUIZ);
+        } else if (p == null) {
+            next = go(r, "Build my portfolio", Screen.BUILD);
+        } else if (r.app().needsRebalance(p)) {
+            next = go(r, "Rebalance my portfolio", Screen.REBALANCE);
+        } else {
+            next = go(r, "See my portfolio", Screen.PORTFOLIO);
+        }
 
-        return Screens.page("Welcome, " + inv.getUsername() + "!", summary, shortcuts);
+        return Screens.page("Welcome, " + inv.getUsername() + "!", summary,
+                Screens.section("Next step"), next);
     }
 
     private static Button go(Router r, String text, Screen s) {
-        Button b = new Button(text);
+        Button b = Screens.primary(text);
         b.setOnAction(e -> r.show(s));
         return b;
     }
