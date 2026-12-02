@@ -80,7 +80,7 @@ public class PortfolioView {
         t.start();
 
         return Screens.page("Your Portfolio", value, risk,
-                new HBox(24, grid, Screens.pie("Allocation now", labels, weights, n)),
+                new HBox(24, grid, Screens.pie(labels, weights, n)),
                 Screens.section("Why these assets?"), cards, source);
     }
 }

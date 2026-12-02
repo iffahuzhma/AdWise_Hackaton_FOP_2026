@@ -12,9 +12,9 @@ import javafx.scene.text.Font;
  * Owner: A
  */
 public class PieChartCanvas extends Canvas {
-    private static final Color[] COLORS = {
-        Color.web("#1f4e79"), Color.web("#2e8b57"), Color.web("#d98e04"), Color.web("#8e3b46"),
-        Color.web("#5b6ee1"), Color.web("#3c9d9b"), Color.web("#a05195"), Color.web("#7a7a72")
+    private static final Color[] COLORS = {      // theme.css blues and yellows
+        Color.web("#0F3D91"), Color.web("#F2B705"), Color.web("#3B6FC4"), Color.web("#FFD966"),
+        Color.web("#6E9BE0"), Color.web("#C99700"), Color.web("#A9C3F0"), Color.web("#0A2A5E")
     };
 
     public PieChartCanvas(double width, double height) {
@@ -44,7 +44,7 @@ public class PieChartCanvas extends Canvas {
             double y = 20 + i * 24;
             g.setFill(COLORS[i % COLORS.length]);
             g.fillRect(x, y - 11, 14, 14);
-            g.setFill(Color.web("#222"));
+            g.setFill(Color.web("#1F2A37"));
             g.fillText(labels[i] + "  " + Math.round(100 * values[i] / total) + "%", x + 22, y);
         }
     }

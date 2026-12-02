@@ -2,11 +2,11 @@ package my.edu.um.adwise.ui.screens;
 
 import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.chart.PieChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import my.edu.um.adwise.ui.widgets.PieChartCanvas;
 
 /** Shared layout helpers so every screen looks the same. Owner: A */
 public class Screens {
@@ -66,18 +66,10 @@ public class Screens {
         for (int c = 0; c < cells.length; c++) g.add(cells[c], c, row);
     }
 
-    /** JavaFX pie chart; each slice is labelled "name (xx%)". */
-    public static PieChart pie(String title, String[] labels, double[] values, int n) {
-        PieChart pie = new PieChart();
-        pie.setTitle(title);
-        pie.setPrefHeight(320);
-        pie.setLegendVisible(false);
-        double total = 0;
-        for (int i = 0; i < n; i++) total += values[i];
-        for (int i = 0; i < n; i++) {
-            double share = total > 0 ? values[i] / total : 0;
-            pie.getData().add(new PieChart.Data(labels[i] + " (" + pct(share) + ")", share));
-        }
+    /** Pie of values drawn on a Canvas, with a legend of "label  xx%". */
+    public static PieChartCanvas pie(String[] labels, double[] values, int n) {
+        PieChartCanvas pie = new PieChartCanvas(440, 240);
+        pie.setData(values, labels, n);
         return pie;
     }
 

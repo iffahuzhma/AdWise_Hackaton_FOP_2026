@@ -1,7 +1,6 @@
 package my.edu.um.adwise.ui.screens;
 
 import javafx.scene.Parent;
-import javafx.scene.chart.PieChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -16,6 +15,7 @@ import my.edu.um.adwise.model.user.Investor;
 import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.quant.OptimizerResult;
 import my.edu.um.adwise.ui.Router;
+import my.edu.um.adwise.ui.widgets.PieChartCanvas;
 
 /**
  * Pick assets, let the optimiser propose weights, adjust them, then invest.
@@ -81,7 +81,7 @@ public class BuildView {
         String[] labels = new String[n];
         for (int i = 0; i < n; i++) labels[i] = chosen[i].getId();
 
-        HBox chartHolder = new HBox(Screens.pie("Allocation", labels, res.weights, n));
+        PieChartCanvas pie = Screens.pie(labels, res.weights, n);
         GridPane grid = Screens.grid("Asset", "Type", "Weight %");
         TextField[] fields = new TextField[n];
         for (int i = 0; i < n; i++) {
@@ -89,7 +89,7 @@ public class BuildView {
             fields[i].setPrefWidth(80);
             fields[i].textProperty().addListener((obs, old, now) -> {
                 double[] w = readWeights(fields, n);
-                if (w != null) chartHolder.getChildren().setAll(Screens.pie("Allocation", labels, w, n));
+                if (w != null) pie.setData(w, labels, n);
             });
             Screens.row(grid, i + 1, new Label(chosen[i].getName()),
                     new Label(chosen[i].typeCode()), fields[i]);
@@ -122,7 +122,7 @@ public class BuildView {
         });
 
         box.getChildren().addAll(Screens.section("2. Proposed portfolio"), stats,
-                new HBox(24, grid, chartHolder), how, invest);
+                new HBox(24, grid, pie), how, invest);
     }
 
     /** Weight fields as fractions (25.0 -> 0.25), or null if any is not a number. */
