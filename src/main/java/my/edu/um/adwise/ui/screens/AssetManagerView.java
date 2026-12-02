@@ -1,70 +1,32 @@
 package my.edu.um.adwise.ui.screens;
 
-import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.exception.AdWiseException;
 import my.edu.um.adwise.model.asset.Asset;
+import my.edu.um.adwise.model.asset.PriceSeries;
 import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.ui.Router;
 
 /**
- * Admin: add assets, switch them on or off (never delete, so saved portfolios
- * still load) and add each month's price.
+ * Admin: switch assets on or off (never delete, so saved portfolios still load),
+ * add each month's price, and add new assets. One GridPane row per asset.
  * Owner: A
  */
 public class AssetManagerView {
 
     public static Parent create(Router r) {
-        TableView<Asset> table = new TableView<>();
-        table.setPrefHeight(300);
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        table.getColumns().add(column("Code", a -> a.getId()));
-        table.getColumns().add(column("Name", a -> a.getName()));
-        table.getColumns().add(column("Type", a -> a.typeCode()));
-        table.getColumns().add(column("Sector", a -> a.getSector()));
-        table.getColumns().add(column("Shariah", a -> a.isShariahCompliant() ? "Compliant" : "Not compliant"));
-        table.getColumns().add(column("Prices", a -> String.valueOf(a.getPrices().count())));
-        table.getColumns().add(column("Latest", a -> String.format("%.4f", a.getPrices().latest())));
-        table.getColumns().add(column("Status", a -> a.isActive() ? "Active" : "Inactive"));
-        table.setItems(FXCollections.observableArrayList(r.app().allAssets()));
-
-        // ---- selected asset: on/off and add a price ----
-        Button toggle = new Button("Activate / deactivate selected");
-        toggle.setOnAction(e -> {
-            Asset a = table.getSelectionModel().getSelectedItem();
-            if (a == null) { r.showInfo("Select an asset in the table first."); return; }
-            try {
-                r.app().setAssetActive(a.getId(), !a.isActive());
-                r.show(Screen.ASSET_MANAGER);
-            } catch (AdWiseException ex) {
-                r.showError(ex);
-            }
-        });
-        TextField price = new TextField();
-        price.setPromptText("This month's price");
-        price.setPrefWidth(160);
-        Button addPrice = new Button("Add price to selected");
-        addPrice.setOnAction(e -> {
-            Asset a = table.getSelectionModel().getSelectedItem();
-            if (a == null) { r.showInfo("Select an asset in the table first."); return; }
-            try {
-                r.app().addPrice(a.getId(), price.getText());
-                r.show(Screen.ASSET_MANAGER);
-            } catch (AdWiseException ex) {
-                r.showError(ex);
-            }
-        });
-        HBox selected = new HBox(10, toggle, price, addPrice);
+        Asset[] assets = r.app().allAssets();
+        Node list = assets.length == 0 ? new Label("No assets yet. Add the first one below.")
+                                       : table(r, assets);
 
         // ---- new asset ----
         ComboBox<String> type = new ComboBox<>();
@@ -84,7 +46,8 @@ public class AssetManagerView {
             try {
                 r.app().addAsset(type.getValue(), id.getText(), name.getText(),
                         sector.getText(), compliant.isSelected());
-                r.showInfo("Added. It needs 13 monthly prices before investors can pick it.");
+                r.showInfo("Added. It needs " + PriceSeries.MIN_PRICES
+                        + " monthly prices before investors can pick it.");
                 r.show(Screen.ASSET_MANAGER);
             } catch (AdWiseException ex) {
                 r.showError(ex);
@@ -94,15 +57,52 @@ public class AssetManagerView {
                 new HBox(10, type, id, name, sector), new HBox(16, compliant, add));
         form.getStyleClass().add("card");
 
-        Label note = Screens.note("Assets are deactivated, never deleted, so saved portfolios always reload.");
-        return Screens.page("Asset Manager", table, selected, note, form);
+        Label note = Screens.note("Untick Active to hide an asset from investors. "
+                + "Assets are never deleted, so saved portfolios always reload.");
+        return Screens.page("Asset Manager", list, note, form);
     }
 
-    interface Cell { String text(Asset a); }
+    /** One row per asset: details, an Active checkbox, and a box to add this month's price. */
+    private static GridPane table(Router r, Asset[] assets) {
+        GridPane grid = Screens.grid("Code", "Name", "Type", "Shariah", "Prices", "Latest",
+                                     "Active", "Add this month's price");
+        for (int i = 0; i < assets.length; i++) {
+            Asset a = assets[i];
 
-    private static TableColumn<Asset, String> column(String title, Cell cell) {
-        TableColumn<Asset, String> c = new TableColumn<>(title);
-        c.setCellValueFactory(v -> new SimpleStringProperty(cell.text(v.getValue())));
-        return c;
+            CheckBox active = new CheckBox();
+            active.setSelected(a.isActive());
+            active.setOnAction(e -> {
+                try {
+                    r.app().setAssetActive(a.getId(), active.isSelected());
+                    r.show(Screen.ASSET_MANAGER);
+                } catch (AdWiseException ex) {
+                    r.showError(ex);
+                }
+            });
+
+            TextField price = new TextField();
+            price.setPromptText("e.g. 4.25");
+            price.setPrefWidth(90);
+            Button addPrice = new Button("Add");
+            addPrice.setOnAction(e -> {
+                try {
+                    r.app().addPrice(a.getId(), price.getText());
+                    r.show(Screen.ASSET_MANAGER);
+                } catch (AdWiseException ex) {
+                    r.showError(ex);
+                }
+            });
+
+            Screens.row(grid, i + 1,
+                    new Label(a.getId()),
+                    new Label(a.getName()),
+                    new Label(a.typeCode()),
+                    new Label(a.isShariahCompliant() ? "Compliant" : "Not compliant"),
+                    new Label(String.valueOf(a.getPrices().count())),
+                    new Label(String.format("%.4f", a.getPrices().latest())),
+                    active,
+                    new HBox(6, price, addPrice));
+        }
+        return grid;
     }
 }
