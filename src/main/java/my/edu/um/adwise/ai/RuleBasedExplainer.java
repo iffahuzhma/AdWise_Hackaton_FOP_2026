@@ -36,35 +36,48 @@ public class RuleBasedExplainer implements Explainer {
     static String volatilityNote(Asset a, int pct, RiskProfile profile) {
         if (a.getPrices() == null || a.getPrices().count() < 3) return "";   // too few prices to say
 
+        // volatility = square root of the asset's own yearly covariance
         double vol = Math.sqrt(Stats.annualCovariance(new Asset[] { a }, 1)[0][0]);
         double limit = profile.maxVolatility();
-        String moved = " Its price moved " + (vol < 0.001 ? "less than 0.1%" : "about " + pct(vol)) + " a year";
-        String limitText = "the " + pct(limit) + " limit of " + withArticle(title(profile.name())) + " profile";
 
-        if (vol <= limit / 2)
+        String moved;
+        if (vol < 0.001) {
+            moved = " Its price moved less than 0.1% a year";
+        } else {
+            moved = " Its price moved about " + pct(vol) + " a year";
+        }
+        String limitText = "the " + pct(limit) + " limit of " + profileWords(profile) + " profile";
+
+        if (vol <= limit / 2) {
             return moved + ", well inside " + limitText + ".";
-        if (vol <= limit)
+        } else if (vol <= limit) {
             return moved + ", inside " + limitText + ".";
-        return moved + ". On its own that is above " + limitText
-                + ", so it is kept to " + pct + "% and steadier holdings keep the whole portfolio under the limit.";
+        } else {
+            return moved + ". On its own that is above " + limitText
+                    + ", so it is kept to " + pct + "% and steadier holdings keep the whole portfolio under the limit.";
+        }
     }
 
     /** 0.021 -> "2.1%", 0.06 -> "6%", 0.14 -> "14%" */
     private static String pct(double x) {
         double p = x * 100;
-        if (p >= 10 || Math.abs(p - Math.round(p)) < 0.05) return Math.round(p) + "%";
-        return String.format("%.1f%%", p);
+        long whole = Math.round(p);
+        // 10% and above, or a number like 6.0, needs no decimal place
+        if (p >= 10 || Math.abs(p - whole) < 0.05) {
+            return whole + "%";
+        }
+        return String.format("%.1f", p) + "%";
     }
 
-    /** "CONSERVATIVE" -> "Conservative" */
-    private static String title(String s) {
-        if (s == null || s.isEmpty()) return "";
-        return s.substring(0, 1).toUpperCase() + s.substring(1).toLowerCase();
-    }
-
-    private static String withArticle(String word) {
-        boolean vowel = !word.isEmpty() && "AEIOU".indexOf(Character.toUpperCase(word.charAt(0))) >= 0;
-        return (vowel ? "an " : "a ") + word;
+    /** "MODERATE" -> "a Moderate", "AGGRESSIVE" -> "an Aggressive" */
+    private static String profileWords(RiskProfile profile) {
+        String name = profile.name();
+        String word = name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase();
+        char first = word.charAt(0);
+        if (first == 'A' || first == 'E' || first == 'I' || first == 'O' || first == 'U') {
+            return "an " + word;
+        }
+        return "a " + word;
     }
 
     @Override
