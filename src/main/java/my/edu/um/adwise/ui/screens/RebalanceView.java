@@ -14,7 +14,7 @@ public class RebalanceView {
     public static Parent create(Router r) {
         Portfolio p = r.app().myPortfolio();
         if (p == null) {
-            Button build = new Button("Build a portfolio");
+            Button build = Screens.primary("Build a portfolio");
             build.setOnAction(e -> r.show(Screen.BUILD));
             return Screens.page("Rebalance", new Label("Build a portfolio first."), build);
         }
@@ -39,8 +39,8 @@ public class RebalanceView {
                 : flagged + " holding(s) drifted more than 5 points from target. Consider rebalancing.");
         summary.getStyleClass().add(flagged == 0 ? "status-ok" : "status-bad");
 
-        Button rebalance = new Button("Rebalance now");
-        rebalance.getStyleClass().add("primary");
+        Button rebalance = flagged == 0 ? new Button("Rebalance anyway")   // nothing urgent: plain button
+                                        : Screens.primary("Rebalance now");
         rebalance.setOnAction(e -> {
             r.app().rebalance();
             r.showInfo("Done. Every holding is back at its target weight.");

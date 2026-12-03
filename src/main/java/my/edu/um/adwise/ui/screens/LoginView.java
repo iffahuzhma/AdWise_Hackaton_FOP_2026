@@ -27,7 +27,7 @@ public class LoginView {
         PasswordField pass = new PasswordField();
         pass.setPromptText("Password");
 
-        Button login = new Button("Log in");
+        Button login = Screens.primary("Log in");
         login.setDefaultButton(true);
         login.setMaxWidth(Double.MAX_VALUE);
         login.setOnAction(e -> {
@@ -43,7 +43,8 @@ public class LoginView {
         register.setMaxWidth(Double.MAX_VALUE);
         register.setOnAction(e -> r.showRegister());
 
-        VBox form = new VBox(12, title, sub, user, pass, login, register);
+        VBox form = new VBox(12, title, sub,
+                Screens.field("Username", user), Screens.field("Password", pass), login, register);
         form.setMaxWidth(340);
         form.getStyleClass().add("card");
         VBox page = new VBox(form);

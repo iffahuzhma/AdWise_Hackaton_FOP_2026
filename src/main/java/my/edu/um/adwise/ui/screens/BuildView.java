@@ -7,7 +7,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.exception.AdWiseException;
 import my.edu.um.adwise.model.asset.Asset;
@@ -25,6 +24,13 @@ public class BuildView {
 
     public static Parent create(Router r) {
         Investor inv = (Investor) r.app().currentUser();
+        if (inv.getProfile() == null) {                  // the optimiser needs a risk profile
+            Button quiz = Screens.primary("Take the risk quiz");
+            quiz.setOnAction(e -> r.show(Screen.QUIZ));
+            return Screens.page("Build Portfolio",
+                    new Label("Take the risk quiz first. Your answers set how much risk "
+                            + "the proposed portfolio may take."), quiz);
+        }
         Asset[] assets = r.app().browseAssets();
 
         // ---- step 1: amount and assets ----
@@ -38,9 +44,9 @@ public class BuildView {
         CheckBox[] picks = new CheckBox[assets.length];
         FlowPane pickBox = new FlowPane(12, 10);
         for (int i = 0; i < assets.length; i++) {
-            picks[i] = new CheckBox(assets[i].getId() + "  ·  " + assets[i].typeCode()
+            picks[i] = new CheckBox(assets[i].getName() + "  ·  " + assets[i].typeCode()
                     + (assets[i].isShariahCompliant() ? "" : "  (not Shariah)"));
-            picks[i].setPrefWidth(230);
+            picks[i].setPrefWidth(320);
             pickBox.getChildren().add(picks[i]);
         }
         Label mode = Screens.note(inv.isShariahOnly()
@@ -53,8 +59,7 @@ public class BuildView {
 
         // ---- step 2: proposal (filled in by Propose) ----
         VBox step2 = new VBox(10);
-        Button propose = new Button("Propose weights");
-        propose.getStyleClass().add("primary");
+        Button propose = Screens.primary("Propose weights");
         propose.setOnAction(e -> {
             int n = 0;
             for (int i = 0; i < picks.length; i++) if (picks[i].isSelected()) n++;
@@ -64,6 +69,8 @@ public class BuildView {
             try {
                 OptimizerResult res = r.app().proposePortfolio(chosen, n);
                 showProposal(r, step2, chosen, n, res, amount);
+                propose.getStyleClass().remove("primary");   // Invest is now the main action
+                propose.setText("Propose again");
             } catch (AdWiseException ex) {
                 r.showError(ex);
             }
@@ -79,7 +86,7 @@ public class BuildView {
         box.getStyleClass().setAll("card");
 
         String[] labels = new String[n];
-        for (int i = 0; i < n; i++) labels[i] = chosen[i].getId();
+        for (int i = 0; i < n; i++) labels[i] = chosen[i].getName();
 
         PieChartCanvas pie = Screens.pie(labels, res.weights, n);
         GridPane grid = Screens.grid("Asset", "Type", "Weight %");
@@ -91,7 +98,10 @@ public class BuildView {
                 double[] w = readWeights(fields, n);
                 if (w != null) pie.setData(w, labels, n);
             });
-            Screens.row(grid, i + 1, new Label(chosen[i].getName()),
+            Label name = new Label(chosen[i].getName());
+            name.setWrapText(true);
+            name.setMaxWidth(220);
+            Screens.row(grid, i + 1, name,
                     new Label(chosen[i].typeCode()), fields[i]);
         }
 
@@ -103,8 +113,7 @@ public class BuildView {
                 + "(max 40% each, your profile's risk and equity limits). You can adjust the weights; "
                 + "they must add up to 100%.");
 
-        Button invest = new Button("Invest");
-        invest.getStyleClass().add("primary");
+        Button invest = Screens.primary("Invest");
         invest.setOnAction(e -> {
             double[] w = readWeights(fields, n);
             if (w == null) {
@@ -122,7 +131,7 @@ public class BuildView {
         });
 
         box.getChildren().addAll(Screens.section("2. Proposed portfolio"), stats,
-                new HBox(24, grid, pie), how, invest);
+                new FlowPane(24, 16, grid, pie), how, invest);   // pie moves under the table if narrow
     }
 
     /** Weight fields as fractions (25.0 -> 0.25), or null if any is not a number. */

@@ -95,7 +95,7 @@ public class AssetManagerView {
 
             Screens.row(grid, i + 1,
                     new Label(a.getId()),
-                    new Label(a.getName()),
+                    wrap(a.getName(), 200),
                     new Label(a.typeCode()),
                     new Label(a.isShariahCompliant() ? "Compliant" : "Not compliant"),
                     new Label(String.valueOf(a.getPrices().count())),
@@ -104,5 +104,12 @@ public class AssetManagerView {
                     new HBox(6, price, addPrice));
         }
         return grid;
+    }
+
+    private static Label wrap(String text, double maxWidth) {
+        Label l = new Label(text);
+        l.setWrapText(true);
+        l.setMaxWidth(maxWidth);
+        return l;
     }
 }

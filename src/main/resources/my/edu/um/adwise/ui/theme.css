@@ -87,8 +87,12 @@
     -fx-border-radius: 3;
     -fx-background-radius: 3;
 }
-.radio-button .dot { -fx-background-color: #0F3D91; }
-.check-box .mark { -fx-background-color: #0F3D91; }
+.field-label { -fx-text-fill: #0A2A5E; -fx-font-weight: bold; -fx-font-size: 13px; }
+/* Only a ticked box or chosen option shows its mark */
+.radio-button .dot { -fx-background-color: transparent; }
+.radio-button:selected .dot { -fx-background-color: #0F3D91; }
+.check-box .mark { -fx-background-color: transparent; }
+.check-box:selected .mark { -fx-background-color: #0F3D91; }
 
 /* Tables */
 .table-view { -fx-background-color: white; -fx-border-color: #B8C4D9; }

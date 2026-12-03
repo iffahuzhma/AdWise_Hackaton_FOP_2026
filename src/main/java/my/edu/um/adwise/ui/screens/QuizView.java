@@ -4,11 +4,13 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.exception.AdWiseException;
 import my.edu.um.adwise.model.profile.RiskProfile;
 import my.edu.um.adwise.model.user.Investor;
+import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.ui.Router;
 
 /** Risk quiz: questions come from the backend, the profile is set by submitQuiz. Owner: A */
@@ -36,17 +38,28 @@ public class QuizView {
             list.getChildren().add(box);
         }
 
+        // ---- result card, at the top so it is seen straight away ----
         Label result = new Label();
         result.getStyleClass().add("result-text");
         Label advice = new Label();
         advice.setWrapText(true);
+        Button next = Screens.primary("Build my portfolio");
+        next.setOnAction(e -> r.show(Screen.BUILD));
+        VBox resultCard = new VBox(8, result, advice, next);
+        resultCard.getStyleClass().add("card");
 
         Investor inv = (Investor) r.app().currentUser();
-        if (inv.getProfile() != null)
-            result.setText("Current profile: " + inv.getProfile().name()
-                    + ". Answer again to change it.");
+        if (inv.getProfile() != null) {
+            result.setText("Your risk profile: " + Screens.titleCase(inv.getProfile().name()));
+            advice.setText("Answer the questions again to change it.");
+        } else {
+            resultCard.setVisible(false);
+            resultCard.setManaged(false);
+        }
 
-        Button submit = new Button("See my result");
+        Button submit = Screens.primary("See my result");
+        if (inv.getProfile() != null) submit.getStyleClass().remove("primary");
+        Parent[] page = new Parent[1];          // filled in below, so the button can scroll it
         submit.setOnAction(e -> {
             int[] answers = new int[questions.length];
             for (int q = 0; q < questions.length; q++)
@@ -54,13 +67,18 @@ public class QuizView {
                         ? -1 : (Integer) groups[q].getSelectedToggle().getUserData();
             try {
                 RiskProfile p = r.app().submitQuiz(answers);   // InvalidInput if any is -1
-                result.setText("Your risk profile: " + p.name());
+                result.setText("Your risk profile: " + Screens.titleCase(p.name()));
                 advice.setText(p.getAdvice());
+                resultCard.setVisible(true);
+                resultCard.setManaged(true);
+                submit.getStyleClass().remove("primary");     // the next step is now the main action
+                ((ScrollPane) page[0]).setVvalue(0);           // jump up to the result
             } catch (AdWiseException ex) {
                 r.showError(ex);
             }
         });
 
-        return Screens.page("Risk Quiz", list, submit, result, advice);
+        page[0] = Screens.page("Risk Quiz", resultCard, list, submit);
+        return page[0];
     }
 }

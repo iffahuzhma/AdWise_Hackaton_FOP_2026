@@ -30,22 +30,18 @@ public class BrowseView {
             return Screens.page("Browse Assets", shariah,
                     new Label("No assets are available yet. Ask the admin to add some."));
 
-        GridPane grid = Screens.grid("Code", "Name", "Type", "Risk", "Shariah", "Latest price", "About");
+        GridPane grid = Screens.grid("Code", "Asset", "Type", "Risk", "Shariah", "Latest price");
         for (int i = 0; i < assets.length; i++) {
             Asset a = assets[i];
             Label shariahLabel = new Label(a.isShariahCompliant() ? "Compliant" : "Not compliant");
             shariahLabel.getStyleClass().add(a.isShariahCompliant() ? "status-ok" : "status-bad");
-            Label about = new Label(a.describe());
-            about.setWrapText(true);
-            about.setMaxWidth(320);
             Screens.row(grid, i + 1,
                     new Label(a.getId()),
-                    new Label(a.getName()),
+                    Screens.nameCell(a.getName(), a.describe(), 320),
                     new Label(a.typeCode()),
                     new Label(a.riskCategory().toString().replace('_', ' ')),
                     shariahLabel,
-                    new Label(String.format("RM %.4f", a.getPrices().latest())),
-                    about);
+                    new Label(String.format("RM %.4f", a.getPrices().latest())));
         }
 
         Label hint = Screens.note("Pick the assets you want on the Build portfolio screen.");

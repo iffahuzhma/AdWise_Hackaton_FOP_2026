@@ -61,12 +61,29 @@ public class Router {
     /** Every custom exception ends up here. */
     public void showError(AdWiseException e) {
         Alert a = new Alert(Alert.AlertType.ERROR, e.getMessage());
-        a.setHeaderText(e.getClass().getSimpleName().replace("Exception", ""));
+        a.setTitle(e.getClass().getSimpleName());       // the exception's name, in the title bar
+        a.setHeaderText(errorTitle(e));
         a.showAndWait();
+    }
+
+    /** A plain heading for each custom exception. */
+    private static String errorTitle(AdWiseException e) {
+        String name = e.getClass().getSimpleName();
+        if (name.equals("InvalidLoginException"))       return "Couldn't log in";
+        if (name.equals("DuplicateUserException"))      return "That username is taken";
+        if (name.equals("InvalidInputException"))       return "Please check what you entered";
+        if (name.equals("InvalidAmountException"))      return "Please check the amount";
+        if (name.equals("RiskProfileNotSetException"))  return "Take the risk quiz first";
+        if (name.equals("AllocationLimitException"))    return "These weights break a rule";
+        if (name.equals("RiskLimitExceededException"))  return "Too risky for your profile";
+        if (name.equals("NonCompliantAssetException"))  return "Not Shariah-compliant";
+        if (name.equals("InsufficientDataException"))   return "Not enough price history";
+        return "Something went wrong";
     }
 
     public void showInfo(String message) {
         Alert a = new Alert(Alert.AlertType.INFORMATION, message);
+        a.setTitle("AdWise");
         a.setHeaderText(null);
         a.showAndWait();
     }
