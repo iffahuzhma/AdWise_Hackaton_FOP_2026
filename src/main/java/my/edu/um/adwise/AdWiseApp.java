@@ -10,6 +10,7 @@ import my.edu.um.adwise.exception.*;
 import my.edu.um.adwise.io.Config;
 import my.edu.um.adwise.io.FileManager;
 import my.edu.um.adwise.model.asset.Asset;
+import my.edu.um.adwise.model.asset.PriceSeries;
 import my.edu.um.adwise.model.portfolio.Portfolio;
 import my.edu.um.adwise.model.portfolio.Transaction;
 import my.edu.um.adwise.model.profile.RiskProfile;
@@ -175,6 +176,24 @@ public class AdWiseApp {
         double vol = Stats.portfolioVolatility(w, Stats.annualCovariance(held, n), n);
         double sharpe = vol > 0 ? (ret - riskFree) / vol : 0;
         return new double[] { ret, vol, sharpe };
+    }
+
+    /** Value of today's holdings at each past month's prices, oldest first. */
+    public double[] portfolioHistory(Portfolio p) { return portfolioService.history(p); }
+
+    /**
+     * {yearly return, yearly volatility, change over the last 12 months} of one
+     * asset. The 12-month change is NaN if it has fewer than 13 prices.
+     */
+    public double[] assetStats(Asset a) {
+        Asset[] one = { a };
+        double ret = Stats.annualMeans(one, 1)[0];
+        double vol = Math.sqrt(Stats.annualCovariance(one, 1)[0][0]);
+        PriceSeries prices = a.getPrices();
+        double change = Double.NaN;
+        if (prices.count() >= 13)
+            change = prices.latest() / prices.get(prices.count() - 13) - 1;
+        return new double[] { ret, vol, change };
     }
 
     // ---------------- AI explainer ----------------

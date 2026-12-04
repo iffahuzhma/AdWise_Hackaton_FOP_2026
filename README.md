@@ -85,7 +85,7 @@ java -cp target/classes my.edu.um.adwise.quant.QuantCheck
 amount, a 50% weight, a non-compliant asset in Shariah-only mode and so on), checks that each
 one raises the right exception, then restarts and checks that cash and portfolios come back
 the same. It works on a copy of the data in a temporary folder, so `data/` is never touched.
-It should print `49 passed, 0 failed`.
+It should print `51 passed, 0 failed`.
 
 ```bash
 java -cp target/classes my.edu.um.adwise.ExceptionCheck
@@ -99,9 +99,9 @@ The second line runs it as a laptop set to German would, writing numbers with a 
 
 Done and working:
 
-- **GUI:** login, register, dashboard (key figures, your risk limits, a zakat estimate and
-  recent activity), risk quiz with what each profile means, browse assets, build a portfolio with a live
-  pie chart, your portfolio with "why these assets?" cards, rebalance with a preview of every
+- **GUI:** login, register, browse assets with a price chart for each, dashboard (key figures, your risk limits, a zakat estimate and
+  recent activity), risk quiz with what each profile means, build a portfolio with a live
+  pie chart, your portfolio with a value-over-time chart and "why these assets?" cards, rebalance with a preview of every
   trade, transactions with a summary, and the
   admin's asset manager and investor list.
 - **Backend:** SHA-256 login, the risk quiz, the Monte Carlo optimiser (20,000 draws, seed 42)
@@ -109,7 +109,7 @@ Done and working:
 - **Files:** all five data files load at start and are saved after every change, so
   everything is still there after a restart.
 - **AI:** the ILMU explainer, with the rule-based explainer as the offline fallback.
-- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (49 checks: all 9 exceptions
+- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (51 checks: all 9 exceptions
   fire, data survives a restart, and the zakat estimate), all passing.
 
 Still to do:

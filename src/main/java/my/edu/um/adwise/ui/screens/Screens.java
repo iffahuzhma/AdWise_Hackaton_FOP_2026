@@ -97,8 +97,8 @@ public class Screens {
         VBox box = new VBox(4, c, v);
         if (detail != null) box.getChildren().add(note(detail));
         box.getStyleClass().add("card");
-        box.setPrefWidth(185);
-        box.setMinWidth(160);
+        box.setPrefWidth(170);
+        box.setMinWidth(150);
         return box;
     }
 

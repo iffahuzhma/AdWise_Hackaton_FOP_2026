@@ -168,6 +168,32 @@ public class PortfolioService {
         return p;
     }
 
+    // ---------------- history ----------------
+
+    /**
+     * What today's holdings would have been worth at each month's prices, oldest
+     * first. It covers the months that every holding has a price for, counted
+     * back from the latest month: value[k] = sum of units x price in month k.
+     */
+    public double[] history(Portfolio p) {
+        int n = p.count();
+        if (n == 0) return new double[0];
+        int months = p.get(0).getAsset().getPrices().count();
+        for (int i = 1; i < n; i++)
+            months = Math.min(months, p.get(i).getAsset().getPrices().count());
+
+        double[] value = new double[months];
+        for (int k = 0; k < months; k++) {
+            for (int i = 0; i < n; i++) {
+                Holding h = p.get(i);
+                PriceSeries prices = h.getAsset().getPrices();
+                int index = prices.count() - months + k;     // line the series up at the end
+                value[k] += h.getUnits() * prices.get(index);
+            }
+        }
+        return value;
+    }
+
     // ---------------- helpers ----------------
 
     /** A copy of the first n weights, scaled so they add up to exactly 1. */

@@ -175,6 +175,12 @@ public class ExceptionCheck {
         double cash = ((Investor) app.currentUser()).getCash();
         double value = p.totalValue();
         rule("cash went down by exactly RM2,500", Math.abs(cash - 7500) < 0.005);
+        double[] history = app.portfolioHistory(p);
+        rule("the value chart ends at today's value (" + history.length + " months)",
+                history.length == 13 && Math.abs(history[history.length - 1] - value) < 0.005);
+        double[] stk = app.assetStats(four[0]);
+        rule("12-month change = latest / price a year ago - 1",
+                Math.abs(stk[2] - (four[0].getPrices().latest() / four[0].getPrices().get(0) - 1)) < 1e-12);
 
         app = open(dir);                       // a brand-new app reads the saved files
         app.login("aisyah", "pass123");

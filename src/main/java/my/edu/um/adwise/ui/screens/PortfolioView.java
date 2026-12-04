@@ -8,10 +8,12 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.model.asset.Asset;
+import my.edu.um.adwise.model.asset.PriceSeries;
 import my.edu.um.adwise.model.portfolio.Holding;
 import my.edu.um.adwise.model.portfolio.Portfolio;
 import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.ui.Router;
+import my.edu.um.adwise.ui.widgets.LineChartCanvas;
 import my.edu.um.adwise.ui.widgets.WhyCard;
 
 /**
@@ -88,6 +90,33 @@ public class PortfolioView {
 
         return Screens.page("Your Portfolio", value, risk,
                 new FlowPane(24, 16, grid, Screens.pie(labels, weights, n)),
+                Screens.section("Value over time"), valueChart(r, p),
                 Screens.section("Why these assets?"), cards, source);
+    }
+
+    /** Line chart of what today's holdings were worth each month, with what was invested. */
+    private static VBox valueChart(Router r, Portfolio p) {
+        double[] history = r.app().portfolioHistory(p);
+        int months = history.length;
+        PriceSeries first = p.get(0).getAsset().getPrices();
+        String[] labels = new String[months];
+        for (int k = 0; k < months; k++)
+            labels[k] = LineChartCanvas.monthLabel(first.getStartMonth(), first.count() - months + k);
+
+        LineChartCanvas chart = new LineChartCanvas(560, 250);
+        chart.setData(history, months, labels, p.getInvested(),
+                "Invested " + Screens.money(p.getInvested()));
+
+        String change = "";
+        if (months >= 2) {
+            double c = history[months - 1] / history[0] - 1;
+            change = "Over these " + (months - 1) + " months, the same holdings went "
+                    + (c >= 0 ? "up " : "down ") + Screens.pct(Math.abs(c)) + ". ";
+        }
+        VBox box = new VBox(8, chart, Screens.note(change
+                + "Each point is what your holdings today would have been worth at that month's prices. "
+                + "Past prices do not promise future returns."));
+        box.getStyleClass().add("card");
+        return box;
     }
 }
