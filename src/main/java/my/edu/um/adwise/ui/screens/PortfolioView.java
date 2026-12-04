@@ -5,6 +5,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.model.asset.Asset;
@@ -13,6 +14,7 @@ import my.edu.um.adwise.model.portfolio.Holding;
 import my.edu.um.adwise.model.portfolio.Portfolio;
 import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.ui.Router;
+import my.edu.um.adwise.ui.widgets.CountingLabel;
 import my.edu.um.adwise.ui.widgets.LineChartCanvas;
 import my.edu.um.adwise.ui.widgets.WhyCard;
 
@@ -34,9 +36,12 @@ public class PortfolioView {
 
         int n = p.count();
         double[] stats = r.app().portfolioStats(p);
-        Label value = new Label("Value " + Screens.money(p.totalValue())
-                + "  ·  invested " + Screens.money(p.getInvested()) + " on " + p.getDate());
-        value.getStyleClass().add("result-text");
+        CountingLabel worth = new CountingLabel("portfolio.value", p.totalValue(), v -> "Value " + Screens.money(v));
+        worth.getStyleClass().add("result-text");
+        Label invested = new Label("  ·  invested " + Screens.money(p.getInvested()) + " on " + p.getDate());
+        invested.getStyleClass().add("result-text");
+        HBox value = new HBox(worth, invested);
+        value.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         Label risk = new Label("Expected return " + Screens.pct(stats[0])
                 + " a year  ·  Volatility " + Screens.pct(stats[1])
                 + "  ·  Sharpe ratio " + String.format("%.2f", stats[2]));

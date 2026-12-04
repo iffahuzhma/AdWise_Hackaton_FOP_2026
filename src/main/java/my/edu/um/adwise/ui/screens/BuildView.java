@@ -76,6 +76,7 @@ public class BuildView {
 
         return Screens.page("Build Portfolio",
                 Screens.shariahSwitch(r, () -> r.show(Screen.BUILD)),   // reload the asset list
+                Screens.guideButton(r),
                 step1, propose, step2);
     }
 

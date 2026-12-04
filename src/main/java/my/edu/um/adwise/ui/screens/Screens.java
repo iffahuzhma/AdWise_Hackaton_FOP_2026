@@ -18,6 +18,8 @@ import my.edu.um.adwise.model.asset.Asset;
 import my.edu.um.adwise.model.user.Investor;
 import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.ui.Router;
+import my.edu.um.adwise.ui.widgets.CountingLabel;
+import my.edu.um.adwise.ui.widgets.InvestmentGuide;
 import my.edu.um.adwise.ui.widgets.PieChartCanvas;
 
 /** Shared layout helpers so every screen looks the same. Owner: A */
@@ -109,6 +111,30 @@ public class Screens {
         box.setPrefWidth(170);
         box.setMinWidth(150);
         return box;
+    }
+
+    /**
+     * A figure tile whose number counts to its value, flashing green or red if it
+     * changed since it was last shown. key names the number (see CountingLabel).
+     */
+    public static VBox animatedTile(String caption, String key, double value,
+                                    CountingLabel.Format format, String detail) {
+        Label c = note(caption);
+        CountingLabel v = new CountingLabel(key, value, format);
+        v.getStyleClass().add("result-text");
+        VBox box = new VBox(4, c, v);
+        if (detail != null) box.getChildren().add(note(detail));
+        box.getStyleClass().add("tile");
+        box.setPrefWidth(170);
+        box.setMinWidth(150);
+        return box;
+    }
+
+    /** "ⓘ Investment types": opens the four-tab guide to what AdWise lets you invest in. */
+    public static Button guideButton(Router r) {
+        Button b = new Button("\u24D8  Investment types");
+        b.setOnAction(e -> InvestmentGuide.show(b.getScene().getWindow(), r.app(), "STOCK"));
+        return b;
     }
 
     /** A row of tiles that wraps onto a new line when the window is narrow. */
@@ -214,7 +240,11 @@ public class Screens {
             String what = a.isLivePriceSaved() ? "saved " : "live ";
             note = what + (today && !a.isLivePriceSaved() ? time : day.substring(0, day.lastIndexOf(' ')));
         }
-        return nameCell(String.format("RM %.4f", a.currentPrice()), note, 150);
+        CountingLabel price = new CountingLabel("price." + a.getId(), a.currentPrice(),
+                v -> String.format("RM %.4f", v));        // counts to the price; flashes if it moved
+        VBox box = new VBox(2, price, note(note));
+        box.setMaxWidth(150);
+        return box;
     }
 
     /** Today in Malaysia, written like the price times: "4 Dec 2026". */

@@ -31,17 +31,19 @@ public class DashboardView {
             gainTile = Screens.tile("Gain or loss", "-", "after you invest");
         } else {
             double gain = p.totalValue() - p.getInvested();
-            gainTile = Screens.tile("Gain or loss", Screens.signedMoney(gain),
+            gainTile = Screens.animatedTile("Gain or loss", "dashboard.gain", gain, Screens::signedMoney,
                     Screens.pct(gain / p.getInvested()) + " since " + p.getDate());
         }
         FlowPane figures = Screens.tiles(
-                Screens.tile("Total wealth", Screens.money(wealth), "cash + portfolio"),
-                Screens.tile("Cash", Screens.money(inv.getCash()), "ready to invest"),
-                Screens.tile("Portfolio value", p == null ? "-" : Screens.money(p.totalValue()),
-                        p == null ? "no portfolio yet" : p.count() + " holdings"),
+                Screens.animatedTile("Total wealth", "dashboard.wealth", wealth, Screens::money, "cash + portfolio"),
+                Screens.animatedTile("Cash", "dashboard.cash", inv.getCash(), Screens::money, "ready to invest"),
+                p == null ? Screens.tile("Portfolio value", "-", "no portfolio yet")
+                          : Screens.animatedTile("Portfolio value", "dashboard.value", p.totalValue(), Screens::money,
+                        p.count() + " holdings"),
                 gainTile);
 
         VBox page = new VBox(16, Screens.priceBar(r, Screen.DASHBOARD), figures, Screens.shariahSwitch(r, null),
+                Screens.guideButton(r),
                 new FlowPane(16, 16, profileCard(r, inv, p), zakatCard(r)));
 
         if (p != null && r.app().needsRebalance(p)) {
