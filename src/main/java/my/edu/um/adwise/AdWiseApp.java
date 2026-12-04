@@ -8,6 +8,10 @@ import my.edu.um.adwise.ai.AdvisorFacts;
 import my.edu.um.adwise.ai.Explainer;
 import my.edu.um.adwise.ai.IlmuClient;
 import my.edu.um.adwise.ai.LlmAdvisor;
+import my.edu.um.adwise.ai.LlmProfiler;
+import my.edu.um.adwise.ai.ProfileAssessment;
+import my.edu.um.adwise.ai.Profiler;
+import my.edu.um.adwise.ai.RuleBasedProfiler;
 import my.edu.um.adwise.ai.LlmExplainer;
 import my.edu.um.adwise.ai.RuleBasedAdvisor;
 import my.edu.um.adwise.ai.RuleBasedExplainer;
@@ -57,6 +61,9 @@ public class AdWiseApp {
     private final LlmExplainer llm;
     private final Explainer rules = new RuleBasedExplainer();
     private final Advisor aiAdvisor;
+    private final Profiler aiProfiler;
+    private final RuleBasedProfiler ruleProfiler = new RuleBasedProfiler();   // never throws
+    private ProfileAssessment lastAssessment;
     private final RuleBasedAdvisor ruleAdvisor = new RuleBasedAdvisor();   // never throws
 
     // the Ask AdWise conversation: question, answer, question, answer, ...
@@ -84,6 +91,7 @@ public class AdWiseApp {
                 config.get("LLM_API_KEY", ""), config.get("LLM_MODEL", ""));
         llm = new LlmExplainer(ilmu);
         aiAdvisor = new LlmAdvisor(ilmu);
+        aiProfiler = new LlmProfiler(ilmu);
     }
 
     /** Loads every data file. Call once at start-up. */
@@ -104,12 +112,14 @@ public class AdWiseApp {
     public User login(String username, String password) throws InvalidLoginException {
         current = auth.login(username, password);
         chatCount = 0;                       // each user starts a fresh conversation
+        lastAssessment = null;
         return current;
     }
 
     public void logout() {
         current = null;
         chatCount = 0;
+        lastAssessment = null;
     }
 
     public User currentUser() { return current; }
@@ -120,10 +130,55 @@ public class AdWiseApp {
 
     public String[] quizOptions(int question) { return quiz.options(question); }
 
+    /**
+     * Sets the investor's risk profile from the 12 answers. The ILMU AI reads them
+     * and decides; the scoring rule checks it, and if the AI's choice is more than
+     * one step from the rule's (Conservative vs Aggressive), it is moved one step
+     * back towards the rule. With no AI, the rule decides. The details are kept
+     * for lastAssessment(). May take a second or two: call it off the screen's thread.
+     */
     public RiskProfile submitQuiz(int[] answers) throws InvalidInputException {
-        RiskProfile p = quiz.submit(investor(), answers);
+        Investor inv = investor();
+        RiskProfile rule = quiz.submit(inv, answers);       // checks answers, saves the score
+        int capacity = QuizService.capacityScore(answers);
+        int tolerance = QuizService.toleranceScore(answers);
+
+        ProfileAssessment a;
+        try {
+            a = aiProfiler.assess(quiz.questions(), quiz.chosen(answers), answers,
+                    capacity, tolerance, rule.level());
+            RiskProfile asked = a.profile;
+            a.profile = withinOneStep(asked, rule);          // the guardrail
+            if (a.profile.level() != asked.level()) {
+                a.note = "The AI chose " + titleCase(asked.name()) + ", but AdWise's scoring rule gives "
+                        + titleCase(rule.name()) + ", so AdWise moved it one step to "
+                        + titleCase(a.profile.name()) + ".";
+            }
+        } catch (IOException e) {
+            a = ruleProfiler.assess(quiz.questions(), quiz.chosen(answers), answers,
+                    capacity, tolerance, rule.level());
+        }
+        a.ruleCheck = "Scoring rule: risk capacity " + capacity + "/30, risk tolerance " + tolerance
+                + "/30, giving " + titleCase(rule.name()) + ".";
+        inv.setProfile(a.profile);
+        lastAssessment = a;
         files.saveUsers(users);
-        return p;
+        return a.profile;
+    }
+
+    /** The AI's profile, moved back to one step from the rule's if it is further away. */
+    public static RiskProfile withinOneStep(RiskProfile ai, RiskProfile rule) {
+        int gap = ai.level() - rule.level();
+        if (gap > 1) return RiskProfile.fromLevel(rule.level() + 1);
+        if (gap < -1) return RiskProfile.fromLevel(rule.level() - 1);
+        return ai;
+    }
+
+    /** The assessment from the last quiz taken in this session, or null. */
+    public ProfileAssessment lastAssessment() { return lastAssessment; }
+
+    private static String titleCase(String s) {
+        return s.substring(0, 1).toUpperCase() + s.substring(1).toLowerCase();
     }
 
     public void setShariahOnly(boolean on) {
@@ -346,6 +401,7 @@ public class AdWiseApp {
         f.riskFree = riskFree;
         f.riskFreeSource = rates.riskFreeLabel();
         f.available = browseAssets();
+        f.assessment = lastAssessment;
         return f;
     }
 

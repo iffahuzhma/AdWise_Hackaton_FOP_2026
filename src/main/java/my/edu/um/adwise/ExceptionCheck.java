@@ -6,7 +6,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import my.edu.um.adwise.exception.*;
+import my.edu.um.adwise.ai.LlmProfiler;
+import my.edu.um.adwise.ai.ProfileAssessment;
 import my.edu.um.adwise.io.MarketRates;
+import my.edu.um.adwise.model.profile.Aggressive;
+import my.edu.um.adwise.model.profile.Conservative;
+import my.edu.um.adwise.model.profile.Moderate;
 import my.edu.um.adwise.model.asset.Asset;
 import my.edu.um.adwise.model.portfolio.Portfolio;
 import my.edu.um.adwise.model.user.Investor;
@@ -78,10 +83,29 @@ public class ExceptionCheck {
         expect("propose before the quiz", RiskProfileNotSetException.class,
                 () -> app.proposePortfolio(four, four.length));
         expect("a question left blank", InvalidInputException.class,
-                () -> app.submitQuiz(new int[] { 2, 2, -1, 2, 2 }));
-        expect("too few answers", InvalidInputException.class,
-                () -> app.submitQuiz(new int[] { 2, 2 }));
-        app.submitQuiz(new int[] { 2, 2, 2, 2, 2 });                       // Moderate
+                () -> app.submitQuiz(new int[] { 2, 2, -1, 2, 2, 2, 2, 2, 2, 2, 2, 2 }));
+        expect("only the old 5 answers", InvalidInputException.class,
+                () -> app.submitQuiz(new int[] { 2, 2, 2, 2, 2 }));
+
+        // likes risk (tolerance 30/30) but cannot afford it (capacity 6/30): the lower one wins
+        app.submitQuiz(new int[] { 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4 });
+        ProfileAssessment risky = app.lastAssessment();
+        rule("can't afford risk but likes it -> Conservative (lower of the two)",
+                risky.profile.level() == 0 && risky.source.contains("rule"));
+        rule("warns about having no emergency fund", risky.warnings.contains("emergency fund"));
+        rule("the AI may move at most one step from the rule: Aggressive vs rule Conservative -> Moderate",
+                AdWiseApp.withinOneStep(new Aggressive(), new Conservative()).level() == 1
+                && AdWiseApp.withinOneStep(new Conservative(), new Aggressive()).level() == 1
+                && AdWiseApp.withinOneStep(new Moderate(), new Conservative()).level() == 1);
+        ProfileAssessment parsed = LlmProfiler.parse("**PROFILE:** Moderate\nREASON: Steady income.\n"
+                + "WARNINGS: None.\nSUITS: A balance.", "AI");
+        rule("reads the AI's four-line reply", parsed.profile.level() == 1
+                && parsed.reason.equals("Steady income.") && parsed.suits.equals("A balance."));
+        expect("an AI reply with no valid profile is rejected", java.io.IOException.class,
+                () -> LlmProfiler.parse("PROFILE: VERY BOLD\nREASON: x", "AI"));
+
+        app.submitQuiz(new int[] { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 });   // 18/30 each: Moderate
+        rule("middle answers -> Moderate", ((Investor) app.currentUser()).getProfile().level() == 1);
 
         // ---------------- 3. the amount ----------------
         System.out.println("\n3. Amount typed in");

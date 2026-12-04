@@ -85,7 +85,7 @@ java -cp target/classes my.edu.um.adwise.quant.QuantCheck
 amount, a 50% weight, a non-compliant asset in Shariah-only mode and so on), checks that each
 one raises the right exception, then restarts and checks that cash and portfolios come back
 the same. It works on a copy of the data in a temporary folder, so `data/` is never touched.
-It should print `68 passed, 0 failed`.
+It should print `74 passed, 0 failed`.
 
 ```bash
 java -cp target/classes my.edu.um.adwise.ExceptionCheck
@@ -104,7 +104,7 @@ Done and working:
   pie chart, your portfolio with a value-over-time chart and "why these assets?" cards, rebalance with a preview of every
   trade, transactions with a summary, and the
   admin's asset manager and investor list.
-- **Backend:** SHA-256 login, the risk quiz, the Monte Carlo optimiser (20,000 draws, seed 42)
+- **Backend:** SHA-256 login, a 12-question risk quiz (risk capacity and risk tolerance), the Monte Carlo optimiser (20,000 draws, seed 42)
   with every allocation and risk rule, investing, rebalancing and the transaction history.
 - **Files:** all five data files load at start and are saved after every change, so
   everything is still there after a restart.
@@ -114,12 +114,16 @@ Done and working:
   and the screen says which. `LIVE_RATES=false` in `config.txt` turns fetching off.
 - **AI:** two features on ILMU's chat API, each with a rule-based offline fallback, so they work
   with no key or no internet:
+  - **the risk profile:** ILMU reads all 12 quiz answers and decides Conservative, Moderate or
+    Aggressive, with the reason, anything to fix first and what portfolio suits. A scoring rule
+    (the lower of risk capacity and risk tolerance, each out of 30) checks it: if the AI's choice
+    is two steps away, AdWise moves it one step back and says so. Offline, the rule decides.
   - the "why these assets?" cards on My portfolio
   - **Ask AdWise**, a chat about your own portfolio, risk profile, rebalancing, zakat and Islamic
     finance terms (English or Malay). It gets your real figures, remembers the last 2 questions,
     and is told never to give buy or sell tips, predict prices, invent numbers or rule on
     Shariah status itself.
-- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (68 checks: all 9 exceptions
+- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (74 checks: all 9 exceptions
   fire, data survives a restart, and the zakat estimate), all passing.
 
 Still to do:

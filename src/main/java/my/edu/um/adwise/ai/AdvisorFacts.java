@@ -33,6 +33,7 @@ public class AdvisorFacts {
     public String riskFreeSource;
 
     public Asset[] available;             // what they can pick on Build
+    public ProfileAssessment assessment;  // from the quiz taken this session, or null
 
     /** The facts as plain text, for the AI's instructions. */
     public String toText() {
@@ -45,6 +46,9 @@ public class AdvisorFacts {
                     + " a year, shares and REITs at most " + pct(profile.maxEquityShare()) + "). "
                     + profile.getAdvice() + "\n";
         }
+        if (assessment != null)
+            s += "Why this profile (" + assessment.source + "): " + assessment.reason
+                    + " Warnings: " + assessment.warnings + " " + assessment.note + "\n";
         s += "Cash: " + money(cash) + ".\n";
 
         if (portfolio == null) {

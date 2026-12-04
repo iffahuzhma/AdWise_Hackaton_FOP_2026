@@ -22,10 +22,17 @@ public abstract class RiskProfile {
     /** How strongly this investor dislikes risk; higher means safer portfolios. */
     public abstract double riskAversion();
 
-    /** Quiz score 5-11 Conservative, 12-18 Moderate, 19-25 Aggressive. */
-    public static RiskProfile fromScore(int score) {
-        if (score <= 11) return new Conservative();
-        if (score <= 18) return new Moderate();
+    /** 0 = Conservative, 1 = Moderate, 2 = Aggressive: how much risk the profile allows. */
+    public int level() {
+        if (name().equals("CONSERVATIVE")) return 0;
+        if (name().equals("MODERATE")) return 1;
+        return 2;
+    }
+
+    /** The profile for a level; anything below 0 counts as 0, above 2 as 2. */
+    public static RiskProfile fromLevel(int level) {
+        if (level <= 0) return new Conservative();
+        if (level == 1) return new Moderate();
         return new Aggressive();
     }
 

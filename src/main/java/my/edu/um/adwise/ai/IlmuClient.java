@@ -52,6 +52,15 @@ public class IlmuClient {
      * is the question to answer now, so n is always odd.
      */
     public String chat(String system, String[] turns, int n, int maxTokens) throws IOException {
+        return chat(system, turns, n, maxTokens, 0.3);
+    }
+
+    /**
+     * As above, with the temperature: 0 gives the most repeatable answers (used to
+     * pick a risk profile), higher values more varied wording.
+     */
+    public String chat(String system, String[] turns, int n, int maxTokens, double temperature)
+            throws IOException {
         if (!isConfigured()) throw new IOException("No LLM_API_KEY in config.txt");
 
         String messages = "{\"role\":\"system\",\"content\":\"" + escapeJson(system) + "\"}";
@@ -60,7 +69,7 @@ public class IlmuClient {
             messages += ",{\"role\":\"" + role + "\",\"content\":\"" + escapeJson(turns[i]) + "\"}";
         }
         String body = "{\"model\":\"" + escapeJson(model) + "\","
-                + "\"temperature\":0.3,\"max_tokens\":" + maxTokens + ","
+                + "\"temperature\":" + temperature + ",\"max_tokens\":" + maxTokens + ","
                 + "\"messages\":[" + messages + "]}";
         HttpRequest req = HttpRequest.newBuilder(URI.create(apiUrl))
                 .timeout(Duration.ofSeconds(20))
