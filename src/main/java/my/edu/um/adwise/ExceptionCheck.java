@@ -24,8 +24,8 @@ import my.edu.um.adwise.service.AuthService;
  * expects the matching custom exception, so all 9 of them are proved to fire.
  * It also checks that money and holdings come back the same after a restart.
  *
- * It works on a fresh copy of the data in a temporary folder, so data/ is
- * never touched.
+ * It works on its own sample data in a temporary folder, so data/ is never
+ * touched and the checks give the same result whatever data/ holds.
  *
  * Run it from the project folder:
  *   ./mvnw -q compile
@@ -340,8 +340,18 @@ public class ExceptionCheck {
      */
     private static Path freshData() throws IOException {
         Path dir = Files.createTempDirectory("adwise-check");
-        Files.copy(Path.of("data", "assets.txt"), dir.resolve("assets.txt"));
-        Files.copy(Path.of("data", "prices.txt"), dir.resolve("prices.txt"));
+        // four fixed sample assets, so these checks do not change when data/ gets real prices
+        Files.writeString(dir.resolve("assets.txt"),
+                "STOCK|STK1|Sample Utilities Bhd|Utilities|COMPLIANT|ACTIVE\n"
+                + "REIT|REIT1|Sample Islamic REIT|Property|COMPLIANT|ACTIVE\n"
+                + "BOND|SUK1|Sample Sukuk Fund|Fixed income|COMPLIANT|ACTIVE\n"
+                + "MMF|MMF1|Sample Islamic Money Market Fund|Cash|COMPLIANT|ACTIVE\n");
+        Files.writeString(dir.resolve("prices.txt"),
+                "STK1|2025-11|10.00|10.20|10.05|10.40|10.65|10.30|10.80|11.05|10.90|11.20|11.45|11.10|11.60\n"
+                + "REIT1|2025-11|1.50|1.52|1.49|1.55|1.57|1.54|1.58|1.61|1.60|1.63|1.62|1.66|1.68\n"
+                + "SUK1|2025-11|1.000|1.003|1.006|1.004|1.009|1.012|1.014|1.013|1.018|1.021|1.023|1.026|1.029\n"
+                + "MMF1|2025-11|1.0000|1.0025|1.0050|1.0075|1.0100|1.0125|1.0150|1.0175|1.0200|1.0225|1.0250"
+                + "|1.0275|1.0300\n");
         try (PrintWriter out = new PrintWriter(dir.resolve("users.txt").toFile())) {
             out.println("ADMIN|a001|admin|" + AuthService.hash("admin123") + "|-|-|-|-");
             out.println("INV|u001|aisyah|" + AuthService.hash("pass123") + "|-|true|0|10000.00");

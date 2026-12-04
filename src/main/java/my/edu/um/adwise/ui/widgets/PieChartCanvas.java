@@ -46,16 +46,19 @@ public class PieChartCanvas extends Canvas {
         g.setLineWidth(1);
         g.strokeOval(5, 5, size, size);
 
-        Font font = Font.font(13);
+        // rows are 24 px apart, closer together if there are many holdings, so all of them fit
+        double rowHeight = Math.min(24, (getHeight() - 10) / n);
+        Font font = Font.font(rowHeight < 20 ? 12 : 13);
         g.setFont(font);
         double x = size + 30;
         double room = getWidth() - x - 22;           // space left for the legend text
+        double box = Math.min(14, rowHeight - 4);    // the colour square beside each name
         for (int i = 0; i < n; i++) {
-            double y = 20 + i * 24;
+            double y = 16 + i * rowHeight;
             g.setFill(COLORS[i % COLORS.length]);
-            g.fillRect(x, y - 11, 14, 14);
+            g.fillRect(x, y - box + 3, box, box);
             g.setStroke(Color.web("#8A94A6"));
-            g.strokeRect(x, y - 11, 14, 14);
+            g.strokeRect(x, y - box + 3, box, box);
             g.setFill(Color.web("#111111"));
             String pct = "  " + Math.round(100 * values[i] / total) + "%";
             g.fillText(fit(labels[i], pct, font, room) + pct, x + 22, y);

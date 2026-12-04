@@ -6,6 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.model.asset.Asset;
 import my.edu.um.adwise.model.asset.PriceSeries;
@@ -42,6 +43,7 @@ public class BrowseView {
             Label shariahLabel = new Label(a.isShariahCompliant() ? "Compliant" : "Not compliant");
             shariahLabel.getStyleClass().add(a.isShariahCompliant() ? "status-ok" : "status-bad");
             Hyperlink view = new Hyperlink("View chart");
+            view.setMinWidth(Region.USE_PREF_SIZE);         // never cut to "View ..."
             view.setOnAction(e -> showDetail(r, detail, a));
             Screens.row(grid, i + 1,
                     new Label(a.getId()),

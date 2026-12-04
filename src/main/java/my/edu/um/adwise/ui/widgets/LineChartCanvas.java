@@ -156,6 +156,7 @@ public class LineChartCanvas extends Canvas {
     private static int decimalsFor(double range) {
         if (range < 0.5) return 3;
         if (range < 5) return 2;
+        if (range < 50) return 1;     // a RM8-RM14 share needs RM 9.5, not RM 10
         return 0;
     }
 

@@ -80,8 +80,10 @@ public class Optimizer {
         }
 
         if (best == null) {
+            String name = profile.name().toLowerCase();
+            String article = name.startsWith("a") ? "an " : "a ";     // "an aggressive", "a moderate"
             throw new RiskLimitExceededException(
-                    "No mix of these assets fits a " + profile.name().toLowerCase()
+                    "No mix of these assets fits " + article + name
                     + " risk limit. Add a lower-risk asset such as a sukuk or money market fund.");
         }
         return new OptimizerResult(best, bestRet, bestVol, bestSharpe,

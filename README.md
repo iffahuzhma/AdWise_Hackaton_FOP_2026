@@ -106,6 +106,10 @@ Done and working:
   admin's asset manager and investor list.
 - **Backend:** SHA-256 login, a 12-question risk quiz (risk capacity and risk tolerance), the Monte Carlo optimiser (20,000 draws, seed 42)
   with every allocation and risk rule, investing, rebalancing and the transaction history.
+- **Data:** 13 real assets with 36 month-end prices each (Dec 2023 to Nov 2026): six
+  Shariah-compliant Bursa shares, Maybank (not compliant), three Islamic REITs, two global sukuk
+  funds priced in ringgit, and an Islamic money market index built from Bank Negara's rates.
+  Shariah status from the SC's list of 27 Nov 2026. Sources and method: `docs/data-sources.md`.
 - **Files:** all five data files load at start and are saved after every change, so
   everything is still there after a restart.
 - **Live rates:** at start-up the app fetches Bank Negara Malaysia's OPR (the risk-free return
@@ -130,7 +134,6 @@ Still to do:
 
 | Who | What | Due |
 |---|---|---|
-| C | Replace the 4 sample assets in `data/assets.txt` and `data/prices.txt` with 10-12 real ones, 36 monthly prices each, Shariah status from the Securities Commission list. Include 3-4 sukuk or money market funds: with only 1-2, a Conservative investor can't build any portfolio. | |
 | C | Report and class diagram | Sat 5 Dec |
 | D | Spreadsheet screenshot next to the `QuantCheck` output, for the report | with the report |
 | Everyone | The 5-7 minute video: each member presents their own part | Thu 10 Dec |
