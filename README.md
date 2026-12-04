@@ -42,7 +42,8 @@ If `java -version` says "not recognized", Java isn't on PATH: reinstall Temurin 
 and run the Maven goal `javafx:run`; don't press the green run button on `Main`, which
 starts without JavaFX.
 
-Seed accounts: `admin` / `admin123` (admin) and `aisyah` / `pass123` (investor).
+Seed accounts: `admin` / `admin123` (admin) and `aisyah` / `pass123` (investor, quiz not
+taken yet, RM 10,000 cash).
 
 The AI explainer uses the ILMU API (Malaysian LLM, OpenAI-compatible) and is optional.
 To turn it on, copy `data/config.example.txt` to `data/config.txt` and paste your ILMU key
@@ -57,15 +58,16 @@ data/                     users, assets, prices, portfolios, transactions (.txt)
 src/main/java/my/edu/um/adwise/
   Main.java               entry point
   AdWiseApp.java          facade: the only backend class the GUI calls
+  ExceptionCheck.java     79 end-to-end checks (run separately, see below)
   model/user/             User (abstract) -> Investor, Admin; Screen
   model/asset/            Asset (abstract) -> Stock, Reit, BondFund, MoneyMarketFund; PriceSeries
   model/profile/          RiskProfile (abstract) -> Conservative, Moderate, Aggressive
   model/portfolio/        Portfolio, Holding, Transaction
   store/                  arrays + counters, no Collections
-  service/                Auth, Quiz, Portfolio, Rebalance, Admin
+  service/                Auth, Quiz, Portfolio, Rebalance, Admin, Zakat
   quant/                  Stats, Optimizer, OptimizerResult, Rng, QuantCheck
-  ai/                     Explainer -> LlmExplainer, RuleBasedExplainer
-  io/                     FileManager, Config
+  ai/                     Explainer, Profiler, Advisor (each LLM + rule-based), IlmuClient
+  io/                     FileManager, Config, FileFormat, LivePrices, MarketRates
   exception/              AdWiseException + 9 subclasses
   ui/                     FxApp, Router, screens/, widgets/
 src/main/resources/.../ui/theme.css
@@ -97,13 +99,17 @@ The second line runs it as a laptop set to German would, writing numbers with a 
 
 ## What is done and what is left
 
+The work is on `main` and the feature branches (`a/*` frontend, `b/*` backend,
+`c/*` data and files, `d/*` AI and checks); each member merges their own branches.
+`c/real-data` is the latest: real assets and live prices.
+
 Done and working:
 
 - **GUI:** login, register, browse assets with a price chart for each, dashboard (key figures, your risk limits, a zakat estimate and
   recent activity), risk quiz with what each profile means, build a portfolio with a live
   pie chart, your portfolio with a value-over-time chart and "why these assets?" cards, rebalance with a preview of every
-  trade, transactions with a summary, and the
-  admin's asset manager and investor list.
+  trade, transactions with a summary, the
+  Ask AdWise chat, and the admin's asset manager and investor list.
 - **Backend:** SHA-256 login, a 12-question risk quiz (risk capacity and risk tolerance), the Monte Carlo optimiser (20,000 draws, seed 42)
   with every allocation and risk rule, investing, rebalancing and the transaction history.
 - **Data:** 13 real assets with 36 month-end prices each (Dec 2023 to Nov 2026): six
@@ -136,7 +142,9 @@ Done and working:
     and is told never to give buy or sell tips, predict prices, invent numbers or rule on
     Shariah status itself.
 - **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (79 checks: all 9 exceptions
-  fire, data survives a restart, and the zakat estimate), all passing.
+  fire, data survives a restart, and the zakat estimate), all passing. `ExceptionCheck` now
+  also covers the offline fallbacks: what happens with no internet, no `rates.txt`, and a
+  saved `live.txt` with stale prices.
 
 Still to do:
 
@@ -146,11 +154,8 @@ Still to do:
 | D | Spreadsheet screenshot next to the `QuantCheck` output, for the report | with the report |
 | Everyone | The 5-7 minute video: each member presents their own part | Thu 10 Dec |
 
-Anything still unfinished in the code is marked `TODO(A)` to `TODO(D)`:
-
-```bash
-grep -rn "TODO" src data
-```
+All screens are built; nothing in the code is marked `TODO` any more (the
+`Screens.todo()` placeholder helper remains but is unused).
 
 | Member | Role | Owns |
 |---|---|---|
