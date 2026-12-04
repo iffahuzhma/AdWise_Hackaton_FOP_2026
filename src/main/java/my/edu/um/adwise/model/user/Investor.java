@@ -1,5 +1,6 @@
 package my.edu.um.adwise.model.user;
 
+import my.edu.um.adwise.io.FileFormat;
 import my.edu.um.adwise.model.profile.RiskProfile;
 
 /** A student who takes the quiz, builds and tracks a portfolio. Owner: B */
@@ -35,7 +36,7 @@ public class Investor extends User {
     public String toFileLine() {
         String p = (profile == null) ? "-" : profile.name();
         return "INV|" + id + "|" + username + "|" + passwordHash + "|" + p + "|"
-                + shariahOnly + "|" + quizScore + "|" + String.format("%.2f", cash);
+                + shariahOnly + "|" + quizScore + "|" + FileFormat.money(cash);
     }
 
     public RiskProfile getProfile() { return profile; }

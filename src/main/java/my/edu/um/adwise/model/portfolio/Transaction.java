@@ -1,5 +1,7 @@
 package my.edu.um.adwise.model.portfolio;
 
+import my.edu.um.adwise.io.FileFormat;
+
 /** One line of transactions.txt (rule 10). Owner: B */
 public class Transaction {
     private final String id;
@@ -20,7 +22,7 @@ public class Transaction {
 
     public String toFileLine() {
         return id + "|" + userId + "|" + date + "|" + type + "|"
-                + String.format("%.2f", amount) + "|" + detail;
+                + FileFormat.money(amount) + "|" + detail;
     }
 
     public String getId() { return id; }

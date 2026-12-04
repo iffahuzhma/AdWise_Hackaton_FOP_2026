@@ -23,6 +23,8 @@ public class AdminService {
     public Asset addAsset(String type, String id, String name, String sector, boolean compliant)
             throws InvalidInputException {
         id = clean(id, "ID").toUpperCase();
+        if (!lettersAndDigits(id) || id.length() > 10)
+            throw new InvalidInputException("The code can only use letters and digits, up to 10 of them.");
         name = clean(name, "Name");
         sector = clean(sector, "Sector");
         if (assets.findById(id) != null)
@@ -59,6 +61,15 @@ public class AdminService {
         if (Double.isNaN(price) || Double.isInfinite(price) || price <= 0)
             throw new InvalidInputException("A price must be more than zero.");
         a.getPrices().add(price);
+    }
+
+    /** True if every character is A-Z or 0-9 (":" or a space would break portfolios.txt). */
+    private static boolean lettersAndDigits(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) return false;
+        }
+        return true;
     }
 
     /** Trims a text field; rejects blanks and the file separator. */

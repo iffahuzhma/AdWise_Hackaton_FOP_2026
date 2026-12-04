@@ -81,6 +81,20 @@ src/main/resources/.../ui/theme.css
 java -cp target/classes my.edu.um.adwise.quant.QuantCheck
 ```
 
+`ExceptionCheck` feeds the facade the mistakes a user could make (a wrong password, a bad
+amount, a 50% weight, a non-compliant asset in Shariah-only mode and so on), checks that each
+one raises the right exception, then restarts and checks that cash and portfolios come back
+the same. It works on a copy of the data in a temporary folder, so `data/` is never touched.
+It should print `46 passed, 0 failed`.
+
+```bash
+java -cp target/classes my.edu.um.adwise.ExceptionCheck
+java -Duser.language=de -Duser.country=DE -cp target/classes my.edu.um.adwise.ExceptionCheck
+```
+
+The second line runs it as a laptop set to German would, writing numbers with a comma
+(9545,00), to prove the data files still save and load there.
+
 ## What is done and what is left
 
 Done and working:
@@ -93,7 +107,8 @@ Done and working:
 - **Files:** all five data files load at start and are saved after every change, so
   everything is still there after a restart.
 - **AI:** the ILMU explainer, with the rule-based explainer as the offline fallback.
-- **Checks:** `QuantCheck` (17 checks, all passing).
+- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (46 checks: all 9 exceptions
+  fire, and data survives a restart), all passing.
 
 Still to do:
 

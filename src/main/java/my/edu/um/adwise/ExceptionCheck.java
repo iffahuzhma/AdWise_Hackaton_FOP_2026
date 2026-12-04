@@ -1,0 +1,270 @@
+package my.edu.um.adwise;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import my.edu.um.adwise.exception.*;
+import my.edu.um.adwise.model.asset.Asset;
+import my.edu.um.adwise.model.portfolio.Portfolio;
+import my.edu.um.adwise.model.user.Investor;
+import my.edu.um.adwise.quant.OptimizerResult;
+import my.edu.um.adwise.service.AuthService;
+
+/**
+ * Stand-alone check of the backend's error handling, through the same facade
+ * the GUI uses. Each check feeds AdWiseApp a mistake a user could make and
+ * expects the matching custom exception, so all 9 of them are proved to fire.
+ * It also checks that money and holdings come back the same after a restart.
+ *
+ * It works on a fresh copy of the data in a temporary folder, so data/ is
+ * never touched.
+ *
+ * Run it from the project folder:
+ *   ./mvnw -q compile
+ *   java -cp target/classes my.edu.um.adwise.ExceptionCheck
+ * To check a computer that writes numbers with a comma (e.g. 9545,00), add
+ *   -Duser.language=de -Duser.country=DE   after "java".
+ * Owner: B
+ */
+public class ExceptionCheck {
+
+    /** One step that should go wrong in a particular way. */
+    interface Step {
+        void run() throws Exception;
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static AdWiseApp app;
+    private static Asset[] four;           // the four sample assets
+    private static double[] goodWeights;   // the optimiser's mix for them
+
+    public static void main(String[] args) throws Exception {
+        Path dir = freshData();
+        app = open(dir);
+
+        System.out.println("=== AdWise ExceptionCheck ===");
+        System.out.println("(data copy in " + dir + ")\n");
+
+        // ---------------- 1. log in and register ----------------
+        System.out.println("1. Log in and register");
+        expect("wrong password", InvalidLoginException.class,
+                () -> app.login("aisyah", "wrong!"));
+        expect("unknown user", InvalidLoginException.class,
+                () -> app.login("nobody", "pass123"));
+        expect("username taken, different capitals", DuplicateUserException.class,
+                () -> app.register("AISYAH", "secret1"));
+        expect("blank username", InvalidInputException.class,
+                () -> app.register("   ", "secret1"));
+        expect("username with |", InvalidInputException.class,
+                () -> app.register("a|b", "secret1"));
+        expect("password too short", InvalidInputException.class,
+                () -> app.register("farid", "123"));
+        Investor farid = app.register("farid", "secret1");
+        Investor mei = app.register("mei", "secret2");
+        rule("new investors get unused ids (" + farid.getId() + ", " + mei.getId() + ")",
+                !farid.getId().equals(mei.getId())
+                        && !farid.getId().equals("u001") && !farid.getId().equals("u004")
+                        && !mei.getId().equals("u001") && !mei.getId().equals("u004"));
+
+        // ---------------- 2. the quiz ----------------
+        System.out.println("\n2. Risk quiz");
+        app.login("aisyah", "pass123");
+        four = app.browseAssets();
+        expect("propose before the quiz", RiskProfileNotSetException.class,
+                () -> app.proposePortfolio(four, four.length));
+        expect("a question left blank", InvalidInputException.class,
+                () -> app.submitQuiz(new int[] { 2, 2, -1, 2, 2 }));
+        expect("too few answers", InvalidInputException.class,
+                () -> app.submitQuiz(new int[] { 2, 2 }));
+        app.submitQuiz(new int[] { 2, 2, 2, 2, 2 });                       // Moderate
+
+        // ---------------- 3. the amount ----------------
+        System.out.println("\n3. Amount typed in");
+        expect("letters", InvalidAmountException.class, () -> app.parseAmount("abc"));
+        expect("blank", InvalidAmountException.class, () -> app.parseAmount(""));
+        expect("below the RM100 minimum", InvalidAmountException.class,
+                () -> app.parseAmount("50"));
+        expect("more than the cash", InvalidAmountException.class,
+                () -> app.parseAmount("10000.01"));
+        expect("NaN", InvalidAmountException.class, () -> app.parseAmount("NaN"));
+        expect("Infinity", InvalidAmountException.class, () -> app.parseAmount("Infinity"));
+        rule("\"  1000  \" is read as 1000", app.parseAmount("  1000  ") == 1000);
+
+        // ---------------- 4. which assets ----------------
+        System.out.println("\n4. Choosing assets");
+        expect("only 2 assets", AllocationLimitException.class,
+                () -> app.proposePortfolio(four, 2));
+        expect("the same asset twice", AllocationLimitException.class,
+                () -> app.proposePortfolio(new Asset[] { four[0], four[1], four[0] }, 3));
+        OptimizerResult res = app.proposePortfolio(four, four.length);
+        goodWeights = res.weights;
+        rule("the optimiser finds a Moderate mix", res.volatility <= 0.12);
+
+        // ---------------- 5. the weights ----------------
+        System.out.println("\n5. Weights");
+        expect("one weight above 40%", AllocationLimitException.class,
+                () -> app.invest(four, new double[] { 0.5, 0.2, 0.2, 0.1 }, 4, 1000));
+        expect("a negative weight", AllocationLimitException.class,
+                () -> app.invest(four, new double[] { -0.1, 0.4, 0.4, 0.3 }, 4, 1000));
+        expect("weights add up to 90%", AllocationLimitException.class,
+                () -> app.invest(four, new double[] { 0.3, 0.2, 0.2, 0.2 }, 4, 1000));
+        expect("missing weights", AllocationLimitException.class,
+                () -> app.invest(four, new double[] { 0.4, 0.4 }, 4, 1000));
+        expect("too much in shares and REITs", RiskLimitExceededException.class,
+                () -> app.invest(four, equityHeavy(), 4, 1000));
+
+        // ---------------- 6. admin: assets and prices ----------------
+        System.out.println("\n6. Admin");
+        app.login("admin", "admin123");
+        expect("code already used", InvalidInputException.class,
+                () -> app.addAsset("STOCK", "stk1", "Copy", "Utilities", true));
+        expect("unknown type", InvalidInputException.class,
+                () -> app.addAsset("GOLD", "GLD1", "Gold", "Metals", true));
+        expect("blank name", InvalidInputException.class,
+                () -> app.addAsset("STOCK", "NEW1", "  ", "Utilities", true));
+        expect("code with : (breaks portfolios.txt)", InvalidInputException.class,
+                () -> app.addAsset("STOCK", "A:B", "Colon Bhd", "Utilities", true));
+        expect("code with a space", InvalidInputException.class,
+                () -> app.addAsset("STOCK", "A B", "Space Bhd", "Utilities", true));
+        expect("price for an unknown code", InvalidInputException.class,
+                () -> app.addPrice("NOPE", "1.00"));
+        expect("price of zero", InvalidInputException.class,
+                () -> app.addPrice("STK1", "0"));
+        expect("price in words", InvalidInputException.class,
+                () -> app.addPrice("STK1", "one ringgit"));
+        expect("switch off an unknown code", InvalidInputException.class,
+                () -> app.setAssetActive("NOPE", false));
+
+        // a non-compliant share with a full price history, and a new one with none
+        app.addAsset("STOCK", "BANK1", "Sample Conventional Bank", "Finance", false);
+        for (int i = 0; i < 13; i++) app.addPrice("BANK1", "" + (5 + 0.05 * i));
+        app.addAsset("BOND", "NEWB", "Brand-new Sukuk", "Fixed income", true);
+
+        // ---------------- 7. Shariah and price history ----------------
+        System.out.println("\n7. Shariah-only and price history");
+        app.login("aisyah", "pass123");
+        app.setShariahOnly(false);
+        Asset bank = find("BANK1");
+        Asset fresh = find("NEWB");
+        app.setShariahOnly(true);
+        expect("non-compliant asset in Shariah-only mode", NonCompliantAssetException.class,
+                () -> app.proposePortfolio(new Asset[] { four[2], four[3], bank }, 3));
+        expect("asset with no price history", InsufficientDataException.class,
+                () -> app.proposePortfolio(new Asset[] { four[2], four[3], fresh }, 3));
+        app.login("admin", "admin123");
+        app.setAssetActive("MMF1", false);
+        app.login("aisyah", "pass123");
+        expect("asset the admin switched off", InsufficientDataException.class,
+                () -> app.proposePortfolio(four, four.length));
+        app.login("admin", "admin123");
+        app.setAssetActive("MMF1", true);
+
+        // ---------------- 8. rebalance with nothing to rebalance ----------------
+        System.out.println("\n8. Rebalance");
+        app.login("mei", "secret2");
+        rule("rebalance with no portfolio does nothing", app.rebalance() == null);
+
+        // ---------------- 9. money survives a restart ----------------
+        System.out.println("\n9. Invest, restart, compare");
+        app.login("aisyah", "pass123");
+        Portfolio p = app.invest(four, goodWeights, 4, 2500);
+        double cash = ((Investor) app.currentUser()).getCash();
+        double value = p.totalValue();
+        rule("cash went down by exactly RM2,500", Math.abs(cash - 7500) < 0.005);
+
+        app = open(dir);                       // a brand-new app reads the saved files
+        app.login("aisyah", "pass123");
+        Investor back = (Investor) app.currentUser();
+        Portfolio again = app.myPortfolio();
+        rule("aisyah is still there after a restart", back != null);
+        rule("her cash is the same", Math.abs(back.getCash() - cash) < 0.005);
+        rule("her portfolio is still there", again != null && again.count() == 4);
+        rule("its value is the same", again != null && Math.abs(again.totalValue() - value) < 0.01);
+        rule("her 1 transaction is still there", app.myTransactions().length == 1);
+        rule("zara, farid and mei are still there", app.allInvestors().length == 4);
+
+        // rebuilding sells the old portfolio first, so no money appears or vanishes
+        app.invest(four, goodWeights, 4, 9000);
+        double total = ((Investor) app.currentUser()).getCash() + app.myPortfolio().totalValue();
+        rule("rebuilding keeps cash + portfolio the same", Math.abs(total - (cash + value)) < 0.01);
+
+        summary();
+    }
+
+    // ---------------- helpers ----------------
+
+    /** Runs a step and passes only if it throws exactly the expected exception. */
+    private static void expect(String what, Class<? extends Exception> wanted, Step step) {
+        String got;
+        try {
+            step.run();
+            got = "no error";
+        } catch (Exception e) {
+            if (wanted.isInstance(e)) {
+                System.out.printf("   PASS  %-42s %s: %s%n", what,
+                        wanted.getSimpleName(), e.getMessage());
+                passed++;
+                return;
+            }
+            got = e.getClass().getSimpleName() + ": " + e.getMessage();
+        }
+        System.out.printf("   FAIL  %-42s wanted %s, got %s%n", what, wanted.getSimpleName(), got);
+        failed++;
+    }
+
+    private static void rule(String what, boolean ok) {
+        System.out.printf("   %s  %s%n", ok ? "PASS" : "FAIL", what);
+        if (ok) passed++; else failed++;
+    }
+
+    private static void summary() {
+        System.out.println("\n" + passed + " passed, " + failed + " failed"
+                + (failed == 0 ? ": every mistake is caught by the right exception." : "."));
+    }
+
+    /** 40% share, 40% REIT, 20% sukuk: 80% equity, above Moderate's 60%. */
+    private static double[] equityHeavy() {
+        double[] w = new double[four.length];
+        for (int i = 0; i < four.length; i++) {
+            String id = four[i].getId();
+            if (id.equals("STK1") || id.equals("REIT1")) w[i] = 0.4;
+            else if (id.equals("SUK1")) w[i] = 0.2;
+        }
+        return w;
+    }
+
+    private static Asset find(String id) {
+        Asset[] all = app.browseAssets();
+        for (int i = 0; i < all.length; i++) if (all[i].getId().equals(id)) return all[i];
+        throw new IllegalStateException("asset " + id + " not found");
+    }
+
+    private static AdWiseApp open(Path dir) {
+        AdWiseApp a = new AdWiseApp(dir.toString());
+        a.start();
+        return a;
+    }
+
+    /**
+     * A temporary data folder: the sample assets and prices from data/, the admin,
+     * two investors with a gap between their ids, and no portfolios or transactions yet.
+     */
+    private static Path freshData() throws IOException {
+        Path dir = Files.createTempDirectory("adwise-check");
+        Files.copy(Path.of("data", "assets.txt"), dir.resolve("assets.txt"));
+        Files.copy(Path.of("data", "prices.txt"), dir.resolve("prices.txt"));
+        try (PrintWriter out = new PrintWriter(dir.resolve("users.txt").toFile())) {
+            out.println("ADMIN|a001|admin|" + AuthService.hash("admin123") + "|-|-|-|-");
+            out.println("INV|u001|aisyah|" + AuthService.hash("pass123") + "|-|true|0|10000.00");
+            // u002 and u003 are missing on purpose: new ids must still not repeat u004
+            out.println("INV|u004|zara|" + AuthService.hash("pass456") + "|-|true|0|10000.00");
+        }
+        Files.writeString(dir.resolve("portfolios.txt"), "");
+        Files.writeString(dir.resolve("transactions.txt"), "");
+        return dir;
+    }
+}

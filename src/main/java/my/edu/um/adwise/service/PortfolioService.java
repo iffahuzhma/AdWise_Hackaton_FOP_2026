@@ -1,5 +1,6 @@
 package my.edu.um.adwise.service;
 
+import my.edu.um.adwise.io.FileFormat;
 import my.edu.um.adwise.exception.AllocationLimitException;
 import my.edu.um.adwise.exception.InsufficientDataException;
 import my.edu.um.adwise.exception.InvalidAmountException;
@@ -80,6 +81,8 @@ public class PortfolioService {
         } catch (NumberFormatException e) {
             throw new InvalidAmountException("Enter the amount as a number, for example 500.");
         }
+        if (Double.isNaN(amount) || Double.isInfinite(amount))      // "NaN" and "Infinity" parse
+            throw new InvalidAmountException("Enter the amount as a number, for example 500.");
         checkAmount(inv, existing, amount);
         return amount;
     }
@@ -181,6 +184,6 @@ public class PortfolioService {
     }
 
     private static String money(double x) {
-        return String.format("%.2f", x);
+        return FileFormat.money(x);
     }
 }
