@@ -150,11 +150,86 @@
     -fx-background-radius: 6;
 }
 .field-label { -fx-text-fill: #0B2545; -fx-font-weight: bold; -fx-font-size: 13px; }
-/* only a ticked box or chosen option shows its mark */
-.radio-button .dot { -fx-background-color: transparent; }
-.radio-button:selected .dot { -fx-background-color: #0B2545; }
-.check-box .mark { -fx-background-color: transparent; }
-.check-box:selected .mark { -fx-background-color: #0B2545; }
+
+/* ---------- check boxes and radio buttons ---------- */
+/* bigger boxes and dots; only a ticked box or chosen option shows its mark */
+.check-box > .box, .radio-button > .radio {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #6B7686;
+    -fx-border-width: 1.5;
+    -fx-background-insets: 0;
+}
+.check-box > .box { -fx-padding: 4; -fx-background-radius: 4; -fx-border-radius: 4; }
+.radio-button > .radio { -fx-padding: 5; -fx-background-radius: 999; -fx-border-radius: 999; }
+.check-box > .box > .mark, .radio-button > .radio > .dot { -fx-background-color: transparent; }
+.check-box:hover > .box, .radio-button:hover > .radio { -fx-border-color: #0B2545; }
+.check-box:focused > .box, .radio-button:focused > .radio { -fx-border-color: #0B2545; -fx-border-width: 2.5; }
+.check-box:selected > .box { -fx-background-color: #0B2545; -fx-border-color: #0B2545; }
+.check-box:selected > .box > .mark { -fx-background-color: #FFF3B0; }        /* yellow tick on navy */
+.radio-button:selected > .radio { -fx-border-color: #0B2545; -fx-border-width: 2; }
+.radio-button:selected > .radio > .dot { -fx-background-color: #0B2545; }
+
+/* an option tile: the whole row is the click target (quiz answers, asset picks) */
+.option {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10;
+    -fx-border-color: #D5DAE1;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-padding: 10 14;
+    -fx-graphic-text-gap: 10;
+    -fx-cursor: hand;
+}
+.option:hover { -fx-background-color: #FFFAE3; -fx-border-color: #F2D35B; }
+.option:focused { -fx-border-color: #0B2545; }
+.option:selected {
+    -fx-background-color: #FFF3B0;
+    -fx-border-color: #0B2545;
+    -fx-border-width: 2;
+    -fx-text-fill: #0B2545;
+    -fx-font-weight: bold;
+}
+
+/* the Shariah-only switch: a pill with a round knob that slides right when on */
+.switch-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #D5DAE1;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 12;
+    -fx-padding: 12 16;
+    -fx-cursor: hand;
+}
+.switch-card:hover { -fx-border-color: #F2D35B; }
+.switch-card-on { -fx-background-color: #FFFAE3; -fx-border-color: #0B2545; }
+.switch-card-on:hover { -fx-border-color: #0B2545; }
+.switch > .box {
+    -fx-background-color: #B9C1CC;
+    -fx-background-radius: 999;
+    -fx-border-width: 0;
+    -fx-padding: 3;
+    -fx-pref-width: 48;
+    -fx-pref-height: 26;
+}
+.switch > .box > .mark {
+    -fx-shape: "M0 10 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0";
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 10;
+    -fx-min-width: 20; -fx-min-height: 20;
+    -fx-max-width: 20; -fx-max-height: 20;   /* a 20 px circle, not stretched across the pill */
+    -fx-translate-x: -11;
+}
+.switch:focused > .box { -fx-border-color: #111111; -fx-border-width: 2; }
+.switch:selected > .box { -fx-background-color: #0B2545; }
+.switch:selected > .box > .mark { -fx-background-color: #FFF3B0; -fx-translate-x: 11; }
+.badge-off {
+    -fx-background-color: #E2E5EA;
+    -fx-text-fill: #4A5361;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 9;
+    -fx-background-radius: 6;
+}
 
 /* ---------- tables ---------- */
 .table-view { -fx-background-color: #FFFFFF; -fx-border-color: #E2E5EA; }

@@ -1,11 +1,11 @@
 package my.edu.um.adwise.ui.screens;
 
 import javafx.scene.Parent;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.model.asset.Asset;
 import my.edu.um.adwise.model.asset.PriceSeries;
@@ -25,12 +25,7 @@ public class BrowseView {
 
     public static Parent create(Router r) {
         Investor inv = (Investor) r.app().currentUser();
-        CheckBox shariah = new CheckBox("Shariah-only mode");
-        shariah.setSelected(inv.isShariahOnly());
-        shariah.setOnAction(e -> {
-            r.app().setShariahOnly(shariah.isSelected());
-            r.show(Screen.BROWSE);                       // reload the list
-        });
+        HBox shariah = Screens.shariahSwitch(r, () -> r.show(Screen.BROWSE));   // reload the list
 
         Asset[] assets = r.app().browseAssets();
         if (assets.length == 0)

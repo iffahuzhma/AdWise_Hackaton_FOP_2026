@@ -4,11 +4,17 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBase;
+import javafx.scene.control.CheckBox;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import my.edu.um.adwise.model.user.Investor;
+import my.edu.um.adwise.ui.Router;
 import my.edu.um.adwise.ui.widgets.PieChartCanvas;
 
 /** Shared layout helpers so every screen looks the same. Owner: A */
@@ -110,6 +116,63 @@ public class Screens {
     /** "+RM 120.00" or "-RM 40.00": money with its sign, for gains and losses. */
     public static String signedMoney(double x) {
         return (x < 0 ? "-" : "+") + money(Math.abs(x));
+    }
+
+    /**
+     * The Shariah-only switch, in a card the whole of which can be clicked.
+     * It shows ON or OFF and what that means, saves the choice at once, then
+     * runs afterChange (for example to reload the asset list), if given.
+     */
+    public static HBox shariahSwitch(Router r, Runnable afterChange) {
+        Investor inv = (Investor) r.app().currentUser();
+        CheckBox sw = new CheckBox();
+        sw.getStyleClass().add("switch");
+        sw.setAccessibleText("Shariah-only mode");
+        sw.setSelected(inv.isShariahOnly());
+
+        Label title = new Label("Shariah-only mode");
+        title.getStyleClass().add("card-heading");
+        Label state = new Label();
+        Label explain = note("");
+        HBox heading = new HBox(8, title, state);
+        heading.setAlignment(Pos.CENTER_LEFT);
+        HBox card = new HBox(14, sw, new VBox(3, heading, explain));
+        card.setAlignment(Pos.CENTER_LEFT);
+        card.setMaxWidth(620);
+
+        Runnable paint = () -> {                 // show the current state
+            boolean on = sw.isSelected();
+            state.setText(on ? "ON" : "OFF");
+            state.getStyleClass().setAll(on ? "badge" : "badge-off");
+            explain.setText(on
+                    ? "Only Shariah-compliant assets are shown, and only they can be picked."
+                    : "All assets are shown; any that are not Shariah-compliant are marked.");
+            card.getStyleClass().setAll("switch-card");
+            if (on) card.getStyleClass().add("switch-card-on");   // highlighted while on
+        };
+        paint.run();
+
+        sw.setOnAction(e -> {
+            r.app().setShariahOnly(sw.isSelected());
+            paint.run();
+            if (afterChange != null) afterChange.run();
+        });
+        // a click anywhere on the card flips the switch (a click on the switch itself
+        // already does, so skip those or it would flip twice)
+        card.setOnMouseClicked(e -> {
+            Node n = e.getPickResult().getIntersectedNode();
+            while (n != null && n != sw) n = n.getParent();
+            if (n == null) sw.fire();
+        });
+        return card;
+    }
+
+    /** Turns a check box or radio button into a full-width tile that is easy to click. */
+    public static <T extends ButtonBase> T option(T control) {
+        control.getStyleClass().add("option");
+        control.setMaxWidth(Double.MAX_VALUE);
+        control.setWrapText(true);
+        return control;
     }
 
     /** The one main action on a screen: the yellow button. */

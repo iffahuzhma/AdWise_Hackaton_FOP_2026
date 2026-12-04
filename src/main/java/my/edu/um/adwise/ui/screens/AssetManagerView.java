@@ -38,7 +38,7 @@ public class AssetManagerView {
         name.setPromptText("Name");
         TextField sector = new TextField();
         sector.setPromptText("Sector");
-        CheckBox compliant = new CheckBox("Shariah-compliant");
+        CheckBox compliant = Screens.option(new CheckBox("Shariah-compliant"));
         compliant.setSelected(true);
         Button add = new Button("Add asset");
         add.getStyleClass().add("primary");

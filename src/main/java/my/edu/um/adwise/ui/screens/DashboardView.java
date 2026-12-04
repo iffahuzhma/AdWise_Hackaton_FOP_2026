@@ -2,7 +2,6 @@ package my.edu.um.adwise.ui.screens;
 
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
@@ -42,7 +41,8 @@ public class DashboardView {
                         p == null ? "no portfolio yet" : p.count() + " holdings"),
                 gainTile);
 
-        VBox page = new VBox(16, figures, new FlowPane(16, 16, profileCard(r, inv, p), zakatCard(r)));
+        VBox page = new VBox(16, figures, Screens.shariahSwitch(r, null),
+                new FlowPane(16, 16, profileCard(r, inv, p), zakatCard(r)));
 
         if (p != null && r.app().needsRebalance(p)) {
             Label warn = new Label("Your portfolio has drifted more than 5 points from its target. "
@@ -97,12 +97,6 @@ public class DashboardView {
                 card.getChildren().add(now);
             }
         }
-
-        CheckBox shariah = new CheckBox("Shariah-only mode: show and allow compliant assets only");
-        shariah.setSelected(inv.isShariahOnly());
-        shariah.setWrapText(true);
-        shariah.setOnAction(e -> r.app().setShariahOnly(shariah.isSelected()));
-        card.getChildren().add(shariah);
 
         card.getStyleClass().add("card");
         card.setPrefWidth(380);

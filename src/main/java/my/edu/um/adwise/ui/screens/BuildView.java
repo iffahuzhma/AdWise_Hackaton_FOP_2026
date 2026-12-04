@@ -46,15 +46,13 @@ public class BuildView {
         for (int i = 0; i < assets.length; i++) {
             picks[i] = new CheckBox(assets[i].getName() + "  ·  " + assets[i].typeCode()
                     + (assets[i].isShariahCompliant() ? "" : "  (not Shariah)"));
-            picks[i].setPrefWidth(320);
+            Screens.option(picks[i]);
+            picks[i].setPrefWidth(330);
             pickBox.getChildren().add(picks[i]);
         }
-        Label mode = Screens.note(inv.isShariahOnly()
-                ? "Shariah-only mode is on: only compliant assets are listed."
-                : "Shariah-only mode is off. Turn it on from the Dashboard or Browse screen.");
 
         VBox step1 = new VBox(10, Screens.section("1. How much, and in what?"),
-                amount, cash, Screens.note("Pick at least 3 assets:"), pickBox, mode);
+                amount, cash, Screens.note("Pick at least 3 assets:"), pickBox);
         step1.getStyleClass().add("card");
 
         // ---- step 2: proposal (filled in by Propose) ----
@@ -76,7 +74,9 @@ public class BuildView {
             }
         });
 
-        return Screens.page("Build Portfolio", step1, propose, step2);
+        return Screens.page("Build Portfolio",
+                Screens.shariahSwitch(r, () -> r.show(Screen.BUILD)),   // reload the asset list
+                step1, propose, step2);
     }
 
     /** Editable weights, a pie that follows them, the optimiser's numbers, and Invest. */

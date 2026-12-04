@@ -30,10 +30,10 @@ public class QuizView {
             Label text = new Label((q + 1) + ". " + questions[q]);
             text.getStyleClass().add("card-heading");
             text.setWrapText(true);
-            VBox box = new VBox(6, text);
+            VBox box = new VBox(8, text);
             String[] options = r.app().quizOptions(q);
             for (int o = 0; o < options.length; o++) {
-                RadioButton rb = new RadioButton(options[o]);
+                RadioButton rb = Screens.option(new RadioButton(options[o]));
                 rb.setToggleGroup(groups[q]);
                 rb.setUserData(o);
                 box.getChildren().add(rb);
