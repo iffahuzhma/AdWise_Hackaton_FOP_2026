@@ -71,7 +71,8 @@ public class RebalanceView {
                 Screens.animatedTile("Would buy", "rebalance.buy", buys, Screens::money, "of what shrank"),
                 Screens.tile("Last rebalanced", lastRebalanced(r), "target set on " + p.getDate()));
 
-        return Screens.page("Rebalance", Screens.priceBar(r, Screen.REBALANCE), figures, grid, summary, rebalance,
+        return Screens.page("Rebalance", Screens.priceBar(r, Screen.REBALANCE), figures, grid, summary,
+                Screens.infoLink(r, "What is rebalancing, and why do it?", "REBALANCE"), rebalance,
                 Screens.note("Prices move when the admin adds a new month's price. "
                         + "Rebalancing sells what grew and buys what shrank, at today's prices."));
     }

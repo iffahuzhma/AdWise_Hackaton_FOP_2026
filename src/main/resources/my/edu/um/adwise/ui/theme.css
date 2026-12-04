@@ -310,3 +310,6 @@
 /* the risk meter: four bars, filled up to the type's risk level */
 .meter-on { -fx-background-color: #0B2545; -fx-background-radius: 3; }
 .meter-off { -fx-background-color: #E2E5EA; -fx-background-radius: 3; }
+/* the investor's own bar in the guide's volatility chart, and the "What is ...?" links */
+.bar-mine { -fx-background-color: #F2D35B; -fx-background-radius: 3; }
+.info-link { -fx-font-size: 12px; -fx-padding: 0; }

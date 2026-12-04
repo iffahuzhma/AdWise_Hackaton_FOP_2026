@@ -96,7 +96,9 @@ public class PortfolioView {
         Label rate = Screens.note("Sharpe ratio = (return - risk-free return) / volatility. "
                 + "Risk-free return: " + r.app().riskFreeSource() + ".");
 
-        return Screens.page("Your Portfolio", Screens.priceBar(r, Screen.PORTFOLIO), value, risk, rate,
+        HBox explain = new HBox(14, Screens.infoLink(r, "What is volatility?", "VOLATILITY"),
+                Screens.infoLink(r, "What is the Sharpe ratio?", "SHARPE"));
+        return Screens.page("Your Portfolio", Screens.priceBar(r, Screen.PORTFOLIO), value, risk, explain, rate,
                 new FlowPane(24, 16, grid, Screens.pie(labels, weights, n)),
                 Screens.section("Value over time"), valueChart(r, p),
                 Screens.section("Why these assets?"), cards, source);

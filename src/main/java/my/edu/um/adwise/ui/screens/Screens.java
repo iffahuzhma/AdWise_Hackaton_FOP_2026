@@ -9,6 +9,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -130,11 +131,23 @@ public class Screens {
         return box;
     }
 
-    /** "ⓘ Investment types": opens the four-tab guide to what AdWise lets you invest in. */
+    /** "ⓘ Investment guide": opens the guide to the investment types and key ideas. */
     public static Button guideButton(Router r) {
-        Button b = new Button("\u24D8  Investment types");
+        Button b = new Button("\u24D8  Investment guide");
         b.setOnAction(e -> InvestmentGuide.show(b.getScene().getWindow(), r.app(), "STOCK"));
         return b;
+    }
+
+    /**
+     * A small "What is ...?" link that opens the guide on one topic:
+     * VOLATILITY, SHARPE, REBALANCE, or an asset type such as BOND.
+     */
+    public static Hyperlink infoLink(Router r, String text, String topic) {
+        Hyperlink link = new Hyperlink("\u24D8 " + text);
+        link.getStyleClass().add("info-link");
+        link.setMinWidth(Region.USE_PREF_SIZE);
+        link.setOnAction(e -> InvestmentGuide.show(link.getScene().getWindow(), r.app(), topic));
+        return link;
     }
 
     /** A row of tiles that wraps onto a new line when the window is narrow. */

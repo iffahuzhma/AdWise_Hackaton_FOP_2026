@@ -89,6 +89,7 @@ public class DashboardView {
             advice.setWrapText(true);
             card.getChildren().addAll(advice,
                     new Label("Volatility limit: " + Screens.pct(profile.maxVolatility()) + " a year"),
+                    Screens.infoLink(r, "What is volatility?", "VOLATILITY"),
                     new Label("Shares and REITs: at most " + Screens.pct(profile.maxEquityShare())));
             if (p != null) {
                 double vol = r.app().portfolioStats(p)[1];

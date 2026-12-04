@@ -6,6 +6,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.exception.AdWiseException;
@@ -135,6 +136,8 @@ public class BuildView {
         });
 
         box.getChildren().addAll(Screens.section("2. Proposed portfolio"), stats,
+                new HBox(14, Screens.infoLink(r, "What is volatility?", "VOLATILITY"),
+                        Screens.infoLink(r, "What is the Sharpe ratio?", "SHARPE")),
                 new FlowPane(24, 16, grid, pie), how, invest);   // pie moves under the table if narrow
     }
 
