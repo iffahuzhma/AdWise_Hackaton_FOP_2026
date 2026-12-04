@@ -6,6 +6,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.model.portfolio.Portfolio;
 import my.edu.um.adwise.model.portfolio.Transaction;
@@ -52,6 +53,8 @@ public class DashboardView {
         }
 
         // ---- one next step, depending on how far the investor has got ----
+        Label badge = new Label(inv.getProfile() == null ? "NEW" : "NEXT");
+        badge.getStyleClass().add("badge");
         Button next;
         if (inv.getProfile() == null) {
             next = go(r, "Take the risk quiz", Screen.QUIZ);
@@ -62,7 +65,7 @@ public class DashboardView {
         } else {
             next = go(r, "See my portfolio", Screen.PORTFOLIO);
         }
-        page.getChildren().addAll(Screens.section("Next step"), next,
+        page.getChildren().addAll(Screens.section("Next step"), new HBox(10, badge, next),
                 Screens.section("Recent activity"), recentActivity(r));
 
         return Screens.page("Welcome, " + inv.getUsername() + "!", page);

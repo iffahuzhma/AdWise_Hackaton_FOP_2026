@@ -1,5 +1,7 @@
 package my.edu.um.adwise.ui;
 
+import javafx.application.Platform;
+
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -44,7 +46,10 @@ public class Router {
         }
         if (!u.canAccess(screen)) screen = u.getMenu()[0];
         root.setLeft(sidebar(u, screen));
-        root.setCenter(content(screen));
+        Node page = content(screen);
+        root.setCenter(page);
+        // start keyboard focus on the page, not the first menu item (it looked selected)
+        Platform.runLater(page::requestFocus);
     }
 
     /** The create-account form; not in any menu because nobody is logged in yet. */
@@ -63,6 +68,7 @@ public class Router {
         Alert a = new Alert(Alert.AlertType.ERROR, e.getMessage());
         a.setTitle(e.getClass().getSimpleName());       // the exception's name, in the title bar
         a.setHeaderText(errorTitle(e));
+        theme(a);
         a.showAndWait();
     }
 
@@ -85,7 +91,13 @@ public class Router {
         Alert a = new Alert(Alert.AlertType.INFORMATION, message);
         a.setTitle("AdWise");
         a.setHeaderText(null);
+        theme(a);
         a.showAndWait();
+    }
+
+    /** Pop-ups have their own window, so they need the theme added too. */
+    private static void theme(Alert a) {
+        a.getDialogPane().getStylesheets().add(FxApp.class.getResource("theme.css").toExternalForm());
     }
 
     private Node content(Screen s) {

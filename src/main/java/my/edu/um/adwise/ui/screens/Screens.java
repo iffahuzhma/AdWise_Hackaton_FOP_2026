@@ -96,7 +96,7 @@ public class Screens {
         v.getStyleClass().add("result-text");
         VBox box = new VBox(4, c, v);
         if (detail != null) box.getChildren().add(note(detail));
-        box.getStyleClass().add("card");
+        box.getStyleClass().add("tile");
         box.setPrefWidth(170);
         box.setMinWidth(150);
         return box;

@@ -13,11 +13,12 @@ import javafx.scene.text.TextAlignment;
  * Owner: A
  */
 public class LineChartCanvas extends Canvas {
-    private static final Color LINE = Color.web("#0F3D91");
-    private static final Color FILL = Color.web("#0F3D91", 0.10);
-    private static final Color GRID = Color.web("#D3DBE8");
-    private static final Color TEXT = Color.web("#5B6B82");
-    private static final Color REFERENCE = Color.web("#C99700");
+    // theme.css colours: a navy line over a light-yellow area
+    private static final Color LINE = Color.web("#0B2545");
+    private static final Color FILL = Color.web("#FFF3B0", 0.75);
+    private static final Color GRID = Color.web("#E2E5EA");
+    private static final Color TEXT = Color.web("#4A5361");
+    private static final Color REFERENCE = Color.web("#111111");
 
     // room around the plot for the axis labels
     private static final double LEFT = 78;

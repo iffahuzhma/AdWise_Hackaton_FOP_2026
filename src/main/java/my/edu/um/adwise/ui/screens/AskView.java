@@ -64,6 +64,7 @@ public class AskView {
         for (int i = 0; i < SUGGESTIONS.length; i++) {
             String s = SUGGESTIONS[i];
             Button chip = new Button(s);
+            chip.getStyleClass().add("chip");
             chip.setOnAction(e -> {
                 box.setText(s);
                 send.run();
