@@ -102,7 +102,7 @@ public class DashboardView {
         card.getChildren().add(shariah);
 
         card.getStyleClass().add("card");
-        card.setPrefWidth(420);
+        card.setPrefWidth(380);
         return card;
     }
 
@@ -128,7 +128,7 @@ public class DashboardView {
                 Screens.note("Nisab: " + r.app().nisabSource() + ". An estimate only: zakat is due "
                         + "on wealth held for one lunar year (haul). Check with your state zakat body."));
         card.getStyleClass().add("card");
-        card.setPrefWidth(380);
+        card.setPrefWidth(340);
         return card;
     }
 
