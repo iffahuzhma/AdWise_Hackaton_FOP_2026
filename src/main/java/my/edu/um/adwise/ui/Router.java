@@ -16,6 +16,7 @@ import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.model.user.User;
 import my.edu.um.adwise.ui.screens.*;
 import my.edu.um.adwise.ui.widgets.DisclaimerBar;
+import my.edu.um.adwise.ui.widgets.HoverGlow;
 
 /**
  * Swaps screens inside one window: disclaimer on top, sidebar on the left
@@ -32,6 +33,7 @@ public class Router {
         root.setTop(new DisclaimerBar(AdWiseApp.DISCLAIMER));
         Scene scene = new Scene(root, 1100, 720);
         scene.getStylesheets().add(FxApp.class.getResource("theme.css").toExternalForm());
+        HoverGlow.install(scene);            // a glow that follows the mouse over clickable things
         stage.setScene(scene);
     }
 

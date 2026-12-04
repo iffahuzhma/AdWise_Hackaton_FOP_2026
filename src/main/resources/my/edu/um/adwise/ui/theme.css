@@ -81,7 +81,7 @@
     -fx-padding: 8 18;
     -fx-cursor: hand;
 }
-.button:hover { -fx-background-color: #FFF3B0; }
+.button:hover { -fx-background-color: #FFFAE3; }   /* faint, so the mouse glow shows */
 .button:pressed { -fx-background-color: #F2D35B; }
 .button:focused { -fx-border-color: #111111; -fx-border-width: 2; }
 
@@ -107,7 +107,7 @@
     -fx-border-radius: 999;
     -fx-padding: 5 13;
 }
-.chip:hover { -fx-background-color: #FFF3B0; -fx-border-color: #F2D35B; }
+.chip:hover { -fx-background-color: #FFFAE3; -fx-border-color: #F2D35B; }
 
 /* ---------- sidebar (after .button so it wins) ---------- */
 .sidebar { -fx-background-color: #0B2545; -fx-padding: 18 12; -fx-pref-width: 196; }
