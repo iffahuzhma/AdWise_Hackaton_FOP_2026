@@ -101,16 +101,16 @@ public class MarketRates {
     public String riskFreeLabel() {
         String rate = String.format("%.2f%%", oprPercent);
         if (oprFrom.equals(CONFIG)) return "the default " + rate + " (BNM's OPR could not be loaded)";
-        String label = "BNM's OPR of " + rate + " (set " + oprDate + ")";
-        return oprFrom.equals(SAVED) ? label + ", saved copy: offline" : label;
+        String saved = oprFrom.equals(SAVED) ? "; saved copy, offline" : "";
+        return "BNM's OPR of " + rate + " (set " + oprDate + saved + ")";
     }
 
     /** For the screen, e.g. "85 g of gold at BNM's Kijang Emas buying price on 2026-12-04". */
     public String nisabLabel() {
         if (goldFrom.equals(CONFIG)) return nisabNote;
-        String label = "85 g of gold at BNM's Kijang Emas buying price on " + goldDate
-                + String.format(" (RM %.2f a gram)", goldPerGram());
-        return goldFrom.equals(SAVED) ? label + ", saved copy: offline" : label;
+        String saved = goldFrom.equals(SAVED) ? "; saved copy, offline" : "";
+        return "85 g of gold at BNM's Kijang Emas buying price on " + goldDate
+                + String.format(" (RM %.2f a gram", goldPerGram()) + saved + ")";
     }
 
     // ---------------- rates.txt ----------------

@@ -24,7 +24,7 @@ public class Investor extends User {
     @Override
     public Screen[] getMenu() {
         return new Screen[] { Screen.DASHBOARD, Screen.QUIZ, Screen.BROWSE, Screen.BUILD,
-                              Screen.PORTFOLIO, Screen.REBALANCE, Screen.TRANSACTIONS };
+                              Screen.PORTFOLIO, Screen.REBALANCE, Screen.TRANSACTIONS, Screen.ASK };
     }
 
     @Override

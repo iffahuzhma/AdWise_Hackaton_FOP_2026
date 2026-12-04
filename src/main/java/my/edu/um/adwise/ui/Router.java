@@ -97,6 +97,7 @@ public class Router {
             case PORTFOLIO:     return PortfolioView.create(this);
             case REBALANCE:     return RebalanceView.create(this);
             case TRANSACTIONS:  return TransactionsView.create(this);
+            case ASK:           return AskView.create(this);
             case ASSET_MANAGER: return AssetManagerView.create(this);
             case INVESTORS:     return InvestorsView.create(this);
             default:            return LoginView.create(this);
@@ -135,6 +136,7 @@ public class Router {
             case PORTFOLIO:     return "My portfolio";
             case REBALANCE:     return "Rebalance";
             case TRANSACTIONS:  return "Transactions";
+            case ASK:           return "Ask AdWise";
             case ASSET_MANAGER: return "Asset manager";
             case INVESTORS:     return "Investors";
             default:            return "Log in";

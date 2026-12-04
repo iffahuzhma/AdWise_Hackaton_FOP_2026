@@ -3,8 +3,13 @@ package my.edu.um.adwise;
 import java.io.IOException;
 import java.time.LocalDate;
 
+import my.edu.um.adwise.ai.Advisor;
+import my.edu.um.adwise.ai.AdvisorFacts;
 import my.edu.um.adwise.ai.Explainer;
+import my.edu.um.adwise.ai.IlmuClient;
+import my.edu.um.adwise.ai.LlmAdvisor;
 import my.edu.um.adwise.ai.LlmExplainer;
+import my.edu.um.adwise.ai.RuleBasedAdvisor;
 import my.edu.um.adwise.ai.RuleBasedExplainer;
 import my.edu.um.adwise.exception.*;
 import my.edu.um.adwise.io.Config;
@@ -48,8 +53,17 @@ public class AdWiseApp {
     private final AdminService adminService = new AdminService(assets);
     private final ZakatService zakatService;
 
+    private final IlmuClient ilmu;
     private final LlmExplainer llm;
     private final Explainer rules = new RuleBasedExplainer();
+    private final Advisor aiAdvisor;
+    private final RuleBasedAdvisor ruleAdvisor = new RuleBasedAdvisor();   // never throws
+
+    // the Ask AdWise conversation: question, answer, question, answer, ...
+    public static final int MAX_QUESTION = 300;
+    private String[] chat = new String[40];
+    private String[] chatLabels = new String[40];    // who wrote each answer
+    private int chatCount = 0;
     private String lastExplainerLabel = "";
 
     private final MarketRates rates;
@@ -66,8 +80,10 @@ public class AdWiseApp {
                 riskFree,
                 config.getInt("SEED", 42)));
         zakatService = new ZakatService(rates.nisab(), rates.nisabLabel());
-        llm = new LlmExplainer(config.get("LLM_API_URL", ""),
+        ilmu = new IlmuClient(config.get("LLM_API_URL", ""),
                 config.get("LLM_API_KEY", ""), config.get("LLM_MODEL", ""));
+        llm = new LlmExplainer(ilmu);
+        aiAdvisor = new LlmAdvisor(ilmu);
     }
 
     /** Loads every data file. Call once at start-up. */
@@ -87,10 +103,14 @@ public class AdWiseApp {
 
     public User login(String username, String password) throws InvalidLoginException {
         current = auth.login(username, password);
+        chatCount = 0;                       // each user starts a fresh conversation
         return current;
     }
 
-    public void logout() { current = null; }
+    public void logout() {
+        current = null;
+        chatCount = 0;
+    }
 
     public User currentUser() { return current; }
 
@@ -241,6 +261,92 @@ public class AdWiseApp {
 
     public Transaction[] myTransactions() {
         return transactions.forUser(investor().getId());
+    }
+
+    // ---------------- Ask AdWise ----------------
+
+    /**
+     * Answers a question about the investor's own portfolio or Islamic finance.
+     * Tries the ILMU AI with the last 2 questions and answers for context, and
+     * falls back to the rule-based advisor on any failure. Never throws for
+     * network problems; only a blank or too-long question is refused.
+     */
+    public String ask(String question) throws InvalidInputException {
+        question = question == null ? "" : question.trim();
+        if (question.isEmpty()) throw new InvalidInputException("Type a question first.");
+        if (question.length() > MAX_QUESTION)
+            throw new InvalidInputException("Keep your question under " + MAX_QUESTION + " characters.");
+
+        // the last 2 questions and answers, then the new question
+        int from = Math.max(0, chatCount - 4);
+        int n = chatCount - from + 1;
+        String[] turns = new String[n];
+        for (int i = 0; i < n - 1; i++) turns[i] = chat[from + i];
+        turns[n - 1] = question;
+
+        AdvisorFacts facts = advisorFacts();
+        String answer;
+        String label;
+        try {
+            answer = aiAdvisor.answer(facts, turns, n);
+            label = aiAdvisor.sourceLabel();
+        } catch (IOException e) {
+            answer = ruleAdvisor.answer(facts, turns, n);   // RuleBasedAdvisor never throws
+            label = ruleAdvisor.sourceLabel();
+        }
+
+        if (chatCount + 2 > chat.length) {                  // full: drop the oldest question and answer
+            for (int i = 2; i < chatCount; i++) {
+                chat[i - 2] = chat[i];
+                chatLabels[i - 2] = chatLabels[i];
+            }
+            chatCount -= 2;
+        }
+        chat[chatCount] = question;
+        chatLabels[chatCount] = "";
+        chat[chatCount + 1] = answer;
+        chatLabels[chatCount + 1] = label;
+        chatCount += 2;
+        return answer;
+    }
+
+    /** The conversation so far: even indexes are questions, odd ones answers. */
+    public String[] chatHistory() {
+        String[] out = new String[chatCount];
+        for (int i = 0; i < chatCount; i++) out[i] = chat[i];
+        return out;
+    }
+
+    /** Who wrote answer i of chatHistory(), e.g. "Answered by AI (ILMU ...)". */
+    public String chatLabel(int i) { return chatLabels[i]; }
+
+    /** True if an ILMU key is set, so answers may come from the AI. */
+    public boolean aiConfigured() { return ilmu.isConfigured(); }
+
+    /** Everything the advisors may say about the logged-in investor. */
+    private AdvisorFacts advisorFacts() {
+        Investor inv = investor();
+        Portfolio p = myPortfolio();
+        AdvisorFacts f = new AdvisorFacts();
+        f.username = inv.getUsername();
+        f.profile = inv.getProfile();
+        f.shariahOnly = inv.isShariahOnly();
+        f.cash = inv.getCash();
+        f.portfolio = p;
+        if (p != null) {
+            f.stats = portfolioStats(p);
+            f.drift = drift(p);
+            f.trades = rebalancePreview(p);
+            f.needsRebalance = needsRebalance(p);
+        }
+        f.wealth = myWealth();
+        f.nisab = nisab();
+        f.nisabSource = nisabSource();
+        f.zakatDue = zakatDue();
+        f.riskFree = riskFree;
+        f.riskFreeSource = rates.riskFreeLabel();
+        f.available = browseAssets();
+        return f;
     }
 
     // ---------------- zakat ----------------

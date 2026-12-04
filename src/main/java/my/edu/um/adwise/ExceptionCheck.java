@@ -234,6 +234,25 @@ public class ExceptionCheck {
         rule("nisab is 85 g of gold: RM" + Math.round(nisab), Math.abs(app.nisab() - nisab) < 0.005);
         rule("the screen says it is a saved copy", app.nisabSource().contains("saved copy"));
 
+        // ---------------- 12. Ask AdWise ----------------
+        System.out.println("\n12. Ask AdWise (no ILMU key here, so the rules answer)");
+        expect("blank question", InvalidInputException.class, () -> app.ask("   "));
+        expect("question over 300 characters", InvalidInputException.class,
+                () -> app.ask("x".repeat(AdWiseApp.MAX_QUESTION + 1)));
+        rule("refuses a buy tip", app.ask("Should I buy more STK1?").contains("can't tell you to buy"));
+        rule("refuses a tip in Malay", app.ask("Patut saya beli saham ni?").contains("can't tell you to buy"));
+        rule("zakat answer uses her figures and the nisab",
+                app.ask("Do I need to pay zakat?").contains(String.format("RM%,.2f", app.nisab())));
+        rule("'what about the REITs?' finds her REIT holding",
+                app.ask("what about the REITs?").startsWith("Sample Islamic REIT is"));
+        rule("'multiple ... property' does not trip 'tip' or 'opr'",
+                app.ask("I have multiple questions about property").startsWith("I'm the offline helper"));
+        rule("each question and answer is kept (" + app.chatHistory().length / 2 + " so far)",
+                app.chatHistory().length == 10 && app.chatLabel(1).contains("rules"));
+        app.logout();
+        app.login("aisyah", "pass123");
+        rule("logging in again starts a fresh conversation", app.chatHistory().length == 0);
+
         summary();
     }
 

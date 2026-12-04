@@ -85,7 +85,7 @@ java -cp target/classes my.edu.um.adwise.quant.QuantCheck
 amount, a 50% weight, a non-compliant asset in Shariah-only mode and so on), checks that each
 one raises the right exception, then restarts and checks that cash and portfolios come back
 the same. It works on a copy of the data in a temporary folder, so `data/` is never touched.
-It should print `59 passed, 0 failed`.
+It should print `68 passed, 0 failed`.
 
 ```bash
 java -cp target/classes my.edu.um.adwise.ExceptionCheck
@@ -112,8 +112,14 @@ Done and working:
   in every Sharpe ratio) and Kijang Emas gold price (the zakat nisab is 85 g of gold) from BNM's
   free Open API. The last ones fetched are saved in `data/rates.txt`, so offline it uses those,
   and the screen says which. `LIVE_RATES=false` in `config.txt` turns fetching off.
-- **AI:** the ILMU explainer, with the rule-based explainer as the offline fallback.
-- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (59 checks: all 9 exceptions
+- **AI:** two features on ILMU's chat API, each with a rule-based offline fallback, so they work
+  with no key or no internet:
+  - the "why these assets?" cards on My portfolio
+  - **Ask AdWise**, a chat about your own portfolio, risk profile, rebalancing, zakat and Islamic
+    finance terms (English or Malay). It gets your real figures, remembers the last 2 questions,
+    and is told never to give buy or sell tips, predict prices, invent numbers or rule on
+    Shariah status itself.
+- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (68 checks: all 9 exceptions
   fire, data survives a restart, and the zakat estimate), all passing.
 
 Still to do:
