@@ -252,9 +252,13 @@ public class InvestmentGuide {
                         + "between 0 and 1 means the extra return is small for the risk, and below 0 means it "
                         + "earned less than the risk-free return."),
                 section("How AdWise uses it"),
-                text("The optimiser tries 20,000 random mixes of the assets you pick, throws out every mix "
-                        + "that breaks a rule (more than 40% in one asset, or over your profile's volatility "
-                        + "or shares-and-REITs limit) and proposes the one with the highest Sharpe ratio."),
+                text("AdWise shows the Sharpe ratio of every proposal so you can compare mixes. To choose "
+                        + "one, the optimiser tries 20,000 random mixes of the assets you pick, throws out every "
+                        + "mix that breaks a rule (more than 40% in one asset, or over your profile's volatility "
+                        + "or shares-and-REITs limit) and keeps the one with the best score for your profile: "
+                        + "its return minus a penalty for risk, a bigger penalty for a Conservative investor "
+                        + "than an Aggressive one. That mix usually has a high Sharpe ratio, but a careful "
+                        + "investor may give up a little of it for a steadier ride."),
                 note("Expected return and volatility come from past monthly prices and do not promise "
                         + "future returns."));
     }

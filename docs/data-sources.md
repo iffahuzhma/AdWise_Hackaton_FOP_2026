@@ -1,7 +1,8 @@
 # Where AdWise's data comes from
 
-`data/assets.txt` and `data/prices.txt` hold 13 real assets with 36 month-end prices each,
-**December 2023 to November 2026**, in ringgit. Collected on 4 December 2026.
+`data/assets.txt` and `data/prices.txt` hold 21 real assets with 36 month-end prices each,
+**December 2023 to November 2026**, in ringgit. Collected on 4 December 2026 (13 assets) and
+5 December 2026 (8 more).
 
 ## The assets
 
@@ -13,25 +14,35 @@
 | BIMB | Bank Islam Malaysia Bhd (5258) | Share | Compliant | Yahoo Finance `5258.KL` |
 | SDG | SD Guthrie Bhd (5285) | Share | Compliant | Yahoo Finance `5285.KL` |
 | TM | Telekom Malaysia Bhd (4863) | Share | Compliant | Yahoo Finance `4863.KL` |
+| PETGAS | PETRONAS Gas Bhd (6033) | Share | Compliant | Yahoo Finance `6033.KL` |
+| MAXIS | Maxis Bhd (6012) | Share | Compliant | Yahoo Finance `6012.KL` |
+| QL | QL Resources Bhd (7084) | Share | Compliant | Yahoo Finance `7084.KL` |
+| GAMUDA | Gamuda Bhd (5398) | Share | Compliant | Yahoo Finance `5398.KL` |
+| NESTLE | Nestle (Malaysia) Bhd (4707) | Share | Compliant | Yahoo Finance `4707.KL` |
+| MISC | MISC Bhd (3816) | Share | Compliant | Yahoo Finance `3816.KL` |
 | MAYBANK | Malayan Banking Bhd (1155) | Share | **Not compliant** | Yahoo Finance `1155.KL` |
 | KLCC | KLCC Property Holdings and KLCC REIT, stapled (5235SS) | REIT | Compliant | Yahoo Finance `5235SS.KL` |
 | AXREIT | Axis REIT (5106) | REIT | Compliant | Yahoo Finance `5106.KL` |
 | ALAQAR | Al-'Aqar Healthcare REIT (5116) | REIT | Compliant | Yahoo Finance `5116.KL` |
+| ALSALAM | Al-Salam REIT (5269) | REIT | Compliant | Yahoo Finance `5269.KL` |
+| SUNREIT | Sunway REIT (5176) | REIT | **Not compliant** | Yahoo Finance `5176.KL` |
 | SPSK | SP Funds Dow Jones Global Sukuk ETF | Sukuk fund | Compliant | Yahoo Finance `SPSK`, in US dollars |
 | FGSUKUK | Franklin Global Sukuk Fund (X Qdis USD) | Sukuk fund | Compliant | Yahoo Finance `0P00011R8U`, in US dollars |
 | IMMF | Islamic Money Market Index | Money market | Compliant | Built from Bank Negara Malaysia's rates (below) |
 
-Maybank is there on purpose: it is the one non-compliant asset, so Shariah-only mode has
-something to hide.
+Maybank and Sunway REIT are there on purpose: they are not Shariah-compliant, so Shariah-only
+mode has something to hide, and an investor who turns it off has a bank and another REIT to pick.
 
 ## Shariah status
 
 - **Shares:** the Securities Commission Malaysia's *List of Shariah-Compliant Securities by the
   Shariah Advisory Council*, effective **27 November 2026** (the latest; the SC updates it every
-  May and November). The six compliant shares are in its main list under their stock codes.
+  May and November). All twelve compliant shares are in its main list under their stock codes.
   Maybank is not on it.
 - **REITs:** the SC's list of approved REITs, which marks Shariah funds with `*`: KLCC Real
-  Estate Investment Trust \*, Axis Real Estate Investment Trust \*, Al-`Aqar Healthcare REIT \*.
+  Estate Investment Trust \*, Axis Real Estate Investment Trust \*, Al-`Aqar Healthcare REIT \*,
+  Al-Salam Real Estate Investment Trust \*. Sunway REIT is on the list without `*`. (AME REIT is
+  also marked `*` but listed only in 2024, too late for 36 months of prices.)
 - **Sukuk funds:** not listed on Bursa, so not on the SC lists. Both are sukuk funds run under
   their own Shariah supervisory boards.
 
@@ -63,10 +74,18 @@ Yearly return and volatility from the 36 monthly prices:
 | BIMB | -0.7% | 14.2% |
 | SDG | 14.3% | 13.5% |
 | TM | 15.6% | 12.6% |
+| PETGAS | 4.9% | 8.2% |
+| MAXIS | 5.7% | 18.1% |
+| QL | 4.2% | 16.5% |
+| GAMUDA | 29.5% | 29.7% |
+| NESTLE | -0.7% | 28.8% |
+| MISC | 10.2% | 12.4% |
 | MAYBANK | 12.1% | 11.8% |
 | KLCC | 11.0% | 8.5% |
 | AXREIT | 6.0% | 11.4% |
 | ALAQAR | 3.6% | 9.9% |
+| ALSALAM | 8.7% | 19.1% |
+| SUNREIT | 15.4% | 15.5% |
 | SPSK | -1.0% | 6.5% |
 | FGSUKUK | 0.0% | 6.4% |
 | IMMF | 2.9% | 0.0% |
@@ -78,17 +97,11 @@ AdWise shows it as a very high-risk share and the optimiser keeps its weight sma
 
 ## Checked in the app
 
-With these files the optimiser finds valid portfolios for all three profiles, for example:
-
-- Conservative, two sukuk funds + the money market index + KLCC + Tenaga: 4.8% expected return,
-  3.3% volatility (limit 6%).
-- Moderate, all 12 compliant assets: 8.4% return, 4.3% volatility, Sharpe ratio 1.29.
-- Aggressive, all 12 compliant assets: 11.7% return, 7.5% volatility.
-
-Known limit: a Conservative investor who ticks all 12 compliant assets gets an odd mix, because
-only about 1 in 20,000 random mixes puts 70% into the three safe assets when nine of the twelve
-are shares or REITs. Picking the sukuk funds, the money market index and two or three others
-works well.
+With these files the optimiser finds valid portfolios for every profile, even when all 19
+compliant assets are ticked (Conservative: 5.0% expected return, 3.9% volatility; Moderate:
+9.6% and 7.8%; Aggressive: 14.1% and 11.0%). It first draws how much goes into shares and REITs
+(never more than the profile allows), then splits each part randomly, so a careful investor's
+mixes still put enough into the sukuk funds and the money market index.
 
 ## Live prices
 

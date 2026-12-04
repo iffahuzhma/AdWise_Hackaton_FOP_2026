@@ -1,7 +1,7 @@
 # TYPE|id|name|sector|shariah|status
 # TYPE is STOCK, REIT, BOND or MMF. shariah is COMPLIANT or NON_COMPLIANT. status is ACTIVE or INACTIVE.
 # Real assets, prices to Nov 2026. Shariah status of the Bursa shares: the SC's list of
-# 27 Nov 2026; of the REITs: the SC's list of Islamic REITs. Maybank is not on the SC list.
+# 27 Nov 2026; of the REITs: the SC's list of Islamic REITs. Maybank and Sunway REIT are not on them.
 # The two sukuk funds are certified by their own Shariah boards (they are not Bursa-listed).
 # IMMF is an index, not a fund: RM1.0000 at the end of Nov 2023, grown each day at BNM's
 # overnight Islamic interbank rate. See docs/data-sources.md.
@@ -11,10 +11,18 @@ STOCK|PCHEM|PETRONAS Chemicals Group Bhd|Chemicals|COMPLIANT|ACTIVE
 STOCK|BIMB|Bank Islam Malaysia Bhd|Islamic banking|COMPLIANT|ACTIVE
 STOCK|SDG|SD Guthrie Bhd|Plantation|COMPLIANT|ACTIVE
 STOCK|TM|Telekom Malaysia Bhd|Telecommunications|COMPLIANT|ACTIVE
+STOCK|PETGAS|PETRONAS Gas Bhd|Gas utilities|COMPLIANT|ACTIVE
+STOCK|MAXIS|Maxis Bhd|Telecommunications|COMPLIANT|ACTIVE
+STOCK|QL|QL Resources Bhd|Food and agriculture|COMPLIANT|ACTIVE
+STOCK|GAMUDA|Gamuda Bhd|Construction|COMPLIANT|ACTIVE
+STOCK|NESTLE|Nestle (Malaysia) Bhd|Consumer goods|COMPLIANT|ACTIVE
+STOCK|MISC|MISC Bhd|Shipping|COMPLIANT|ACTIVE
 STOCK|MAYBANK|Malayan Banking Bhd (Maybank)|Conventional banking|NON_COMPLIANT|ACTIVE
 REIT|KLCC|KLCC Property Holdings and KLCC REIT (stapled)|Office and retail property|COMPLIANT|ACTIVE
 REIT|AXREIT|Axis REIT|Industrial property|COMPLIANT|ACTIVE
 REIT|ALAQAR|Al-'Aqar Healthcare REIT|Healthcare property|COMPLIANT|ACTIVE
+REIT|ALSALAM|Al-Salam REIT|Retail and office property|COMPLIANT|ACTIVE
+REIT|SUNREIT|Sunway REIT|Retail, hotel and office property|NON_COMPLIANT|ACTIVE
 BOND|SPSK|SP Funds Global Sukuk ETF (priced in RM)|Global sukuk|COMPLIANT|ACTIVE
 BOND|FGSUKUK|Franklin Global Sukuk Fund (priced in RM)|Global sukuk|COMPLIANT|ACTIVE
 MMF|IMMF|Islamic Money Market Index (BNM rates)|Islamic money market|COMPLIANT|ACTIVE

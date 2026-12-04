@@ -56,8 +56,8 @@ public class RuleBasedAdvisor implements Advisor {
     private static String noTips() {
         return "I can't tell you to buy or sell anything or say where prices will go: AdWise is an "
                 + "educational simulator, not financial advice. What AdWise does is pick the weights for "
-                + "the assets you choose, within your risk profile's limits, aiming for the best return for "
-                + "each unit of risk (the Sharpe ratio). For personal advice, speak to a licensed adviser.";
+                + "the assets you choose, within your risk profile's limits, aiming for the best balance of "
+                + "return and risk for your profile. For personal advice, speak to a licensed adviser.";
     }
 
     private static String zakat(AdvisorFacts f) {
@@ -98,7 +98,7 @@ public class RuleBasedAdvisor implements Advisor {
                 + target + "%). " + a.roleInPortfolio()
                 + RuleBasedExplainer.volatilityNote(a, target, f.profile)
                 + " The optimiser chose this weight because, together with your other holdings, it gave "
-                + "the best return for its risk inside your profile's limits.";
+                + "the best balance of return and risk for your profile inside its limits.";
     }
 
     private static String riskProfile(AdvisorFacts f) {
@@ -175,8 +175,9 @@ public class RuleBasedAdvisor implements Advisor {
             case "sharpe":
                 return "The Sharpe ratio is (expected return - risk-free return) / volatility: how much extra "
                         + "return you get for each unit of risk. AdWise uses " + f.riskFreeSource
-                        + " as the risk-free return, and its optimiser picks the mix with the highest Sharpe ratio "
-                        + "that stays inside your risk limits.";
+                        + " as the risk-free return and shows the ratio for every proposal. Its optimiser picks "
+                        + "the mix with the best balance of return and risk for your profile, which usually "
+                        + "has a high Sharpe ratio.";
             case "opr":
                 return "The OPR (Overnight Policy Rate) is the interest rate Bank Negara Malaysia sets. AdWise "
                         + "uses it as the risk-free return, what you could earn without taking risk: "

@@ -112,10 +112,11 @@ Done and working:
   Ask AdWise chat, and the admin's asset manager and investor list.
 - **Backend:** SHA-256 login, a 12-question risk quiz (risk capacity and risk tolerance), the Monte Carlo optimiser (20,000 draws, seed 42)
   with every allocation and risk rule, investing, rebalancing and the transaction history.
-- **Data:** 13 real assets with 36 month-end prices each (Dec 2023 to Nov 2026): six
-  Shariah-compliant Bursa shares, Maybank (not compliant), three Islamic REITs, two global sukuk
-  funds priced in ringgit, and an Islamic money market index built from Bank Negara's rates.
-  Shariah status from the SC's list of 27 Nov 2026. Sources and method: `docs/data-sources.md`.
+- **Data:** 21 real assets with 36 month-end prices each (Dec 2023 to Nov 2026): twelve
+  Shariah-compliant Bursa shares, Maybank (not compliant), four Islamic REITs, Sunway REIT (not
+  compliant), two global sukuk funds priced in ringgit, and an Islamic money market index built
+  from Bank Negara's rates. Shariah status from the SC's lists of 27 Nov 2026. Sources and
+  method: `docs/data-sources.md`.
 - **Files:** all five data files load at start and are saved after every change, so
   everything is still there after a restart.
 - **Live rates:** at start-up the app fetches Bank Negara Malaysia's OPR (the risk-free return

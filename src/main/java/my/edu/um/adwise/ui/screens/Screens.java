@@ -298,7 +298,8 @@ public class Screens {
 
     /** Pie of values drawn on a Canvas, with a legend of "label  xx%". */
     public static PieChartCanvas pie(String[] labels, double[] values, int n) {
-        PieChartCanvas pie = new PieChartCanvas(540, 240);
+        // taller when there are many holdings, so each legend row keeps about 20 px
+        PieChartCanvas pie = new PieChartCanvas(540, Math.max(240, 20 * n + 16));
         pie.setData(values, labels, n);
         return pie;
     }
