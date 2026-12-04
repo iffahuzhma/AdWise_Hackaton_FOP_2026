@@ -31,21 +31,42 @@ public class LlmAdvisor implements Advisor {
             + "2. Never tell the investor to buy, sell or hold a particular security, and never predict "
             + "prices. If asked, explain that AdWise's optimiser sets the weights within their risk profile, "
             + "and that personal advice needs a licensed adviser.\n"
-            + "3. Do not decide whether a company is Shariah-compliant. AdWise uses the Securities "
-            + "Commission Malaysia's list; only repeat the status given in the facts.\n"
+            + "3. Do not decide whether a company is Shariah-compliant, and never declare anything halal or "
+            + "haram yourself. AdWise uses the Securities Commission Malaysia's list: say only whether the "
+            + "holdings are on it, as given in the facts.\n"
             + "4. For zakat questions beyond the estimate, refer them to their state zakat body.\n"
             + "5. If the question is not about investing, Islamic finance or AdWise, say politely that you "
             + "can only help with those.\n"
-            + "6. Reply in plain text without markdown, in at most 120 words, in the language the investor "
-            + "used (English or Malay).\n\n"
+            + "6. The risk limits apply to the whole portfolio. Use the 'Limits check' line in the facts; "
+            + "never compare one holding's weight with a whole-portfolio limit.\n"
+            + "7. Reply in plain sentences without markdown, bullet points or numbered lists, in at most "
+            + "100 words, in the language the investor used (English or Malay).\n\n"
             + "Facts about this investor:\n";
 
     @Override
     public String answer(AdvisorFacts facts, String[] turns, int n) throws IOException {
-        String reply = ilmu.chat(RULES + facts.toText(), turns, n, 400);
-        reply = reply.replace("**", "").replace("##", "").trim();   // in case it uses markdown anyway
+        String reply = plainText(ilmu.chat(RULES + facts.toText(), turns, n, 400));
         if (reply.isEmpty()) throw new IOException("Empty answer");
         return reply;
+    }
+
+    /**
+     * The screen shows plain text, so markdown the AI uses anyway is tidied up:
+     * "**bold**" loses its stars, "## Title" its hashes, and a line starting with
+     * "* " or "- " becomes a "• " bullet.
+     */
+    static String plainText(String reply) {
+        String[] lines = reply.split("\n");
+        String out = "";
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim();
+            if (line.startsWith("* ") || line.startsWith("- ")) line = "• " + line.substring(2).trim();
+            while (line.startsWith("#")) line = line.substring(1).trim();
+            line = line.replace("**", "").replace("__", "");
+            out += (i == 0 ? "" : "\n") + line;
+        }
+        while (out.contains("\n\n\n")) out = out.replace("\n\n\n", "\n\n");
+        return out.trim();
     }
 
     @Override

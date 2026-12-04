@@ -56,7 +56,8 @@ public class AdvisorFacts {
                     + money(p.totalValue()) + " now (" + (gain >= 0 ? "gain " : "loss ") + money(Math.abs(gain))
                     + "). Expected return " + pct(stats[0]) + " a year, volatility " + pct(stats[1])
                     + ", Sharpe ratio " + String.format("%.2f", stats[2]) + ", shares and REITs "
-                    + pct(p.equityShare()) + ".\nHoldings:\n";
+                    + pct(p.equityShare()) + ".\n"
+                    + limitsText() + "\nHoldings:\n";
             for (int i = 0; i < p.count(); i++) {
                 Holding h = p.get(i);
                 Asset a = h.getAsset();
@@ -84,6 +85,21 @@ public class AdvisorFacts {
                     + (a.isShariahCompliant() ? "compliant" : "not compliant") + ")";
         }
         return s + ".\n";
+    }
+
+    /**
+     * Says outright whether the whole portfolio is inside the profile's limits,
+     * so the AI does not compare a single holding with a limit meant for the total.
+     */
+    String limitsText() {
+        double vol = stats[1];
+        double equity = portfolio.equityShare();
+        return "Limits check (whole portfolio, not single holdings): volatility " + pct(vol)
+                + (vol <= profile.maxVolatility() ? " is within" : " is ABOVE") + " the "
+                + pct(profile.maxVolatility()) + " limit; shares and REITs together " + pct(equity)
+                + (equity <= profile.maxEquityShare() + 0.0005 ? " are within" : " are ABOVE") + " the "
+                + pct(profile.maxEquityShare()) + " limit. Single holdings have no limit except 40% each at "
+                + "the time of investing.";
     }
 
     /** "Rebalancing would sell 25.49 units of STK1 (RM395.02) and buy ..." */
