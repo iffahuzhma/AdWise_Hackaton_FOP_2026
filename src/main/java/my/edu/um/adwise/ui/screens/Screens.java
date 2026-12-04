@@ -21,7 +21,7 @@ import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.ui.Router;
 import my.edu.um.adwise.ui.widgets.CountingLabel;
 import my.edu.um.adwise.ui.widgets.InvestmentGuide;
-import my.edu.um.adwise.ui.widgets.PieChartCanvas;
+import my.edu.um.adwise.ui.widgets.AllocationChart;
 
 /** Shared layout helpers so every screen looks the same. Owner: A */
 public class Screens {
@@ -296,12 +296,25 @@ public class Screens {
         return s.substring(0, 1).toUpperCase() + s.substring(1).toLowerCase();
     }
 
-    /** Pie of values drawn on a Canvas, with a legend of "label  xx%". */
-    public static PieChartCanvas pie(String[] labels, double[] values, int n) {
-        // taller when there are many holdings, so each legend row keeps about 20 px
-        PieChartCanvas pie = new PieChartCanvas(540, Math.max(240, 20 * n + 16));
-        pie.setData(values, labels, n);
-        return pie;
+    /** A bar per asset, as long as its weight and coloured by its kind (shares, REITs, sukuk, money market). */
+    public static AllocationChart allocation(Asset[] assets, double[] weights, int n) {
+        AllocationChart chart = new AllocationChart(560, n);
+        chart.setData(weights, names(assets, n), types(assets, n), n);
+        return chart;
+    }
+
+    /** Each asset's name, for the chart's rows. */
+    public static String[] names(Asset[] assets, int n) {
+        String[] out = new String[n];
+        for (int i = 0; i < n; i++) out[i] = assets[i].getName();
+        return out;
+    }
+
+    /** Each asset's kind (STOCK, REIT, BOND, MMF), for the chart's colours. */
+    public static String[] types(Asset[] assets, int n) {
+        String[] out = new String[n];
+        for (int i = 0; i < n; i++) out[i] = assets[i].typeCode();
+        return out;
     }
 
     public static String pct(double x) {

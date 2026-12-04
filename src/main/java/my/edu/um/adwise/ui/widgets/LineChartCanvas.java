@@ -9,7 +9,7 @@ import javafx.scene.text.TextAlignment;
 /**
  * Line chart drawn by hand on a Canvas, for prices and values over time.
  * JavaFX's own LineChart needs an ObservableList (a java.util.List), so this
- * keeps the data in a plain array, like PieChartCanvas.
+ * keeps the data in a plain array, like AllocationChart.
  * Owner: A
  */
 public class LineChartCanvas extends Canvas {

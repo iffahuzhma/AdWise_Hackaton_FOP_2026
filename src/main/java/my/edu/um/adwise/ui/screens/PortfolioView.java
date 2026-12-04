@@ -19,7 +19,8 @@ import my.edu.um.adwise.ui.widgets.LineChartCanvas;
 import my.edu.um.adwise.ui.widgets.WhyCard;
 
 /**
- * The investor's portfolio: value, pie, holdings and one "why" card per holding.
+ * The investor's portfolio: value, holdings, a bar chart of how it is split,
+ * and one "why" card per holding.
  * The explanations can take a few seconds (AI call), so they load on a
  * background thread while the rest of the screen is already showing.
  * Owner: A
@@ -99,9 +100,16 @@ public class PortfolioView {
         HBox explain = new HBox(14, Screens.infoLink(r, "What is volatility?", "VOLATILITY"),
                 Screens.infoLink(r, "What is the Sharpe ratio?", "SHARPE"));
         return Screens.page("Your Portfolio", Screens.priceBar(r, Screen.PORTFOLIO), value, risk, explain, rate,
-                new FlowPane(24, 16, grid, Screens.pie(labels, weights, n)),
+                new FlowPane(24, 16, grid, Screens.allocation(held(p), weights, n)),
                 Screens.section("Value over time"), valueChart(r, p),
                 Screens.section("Why these assets?"), cards, source);
+    }
+
+    /** The assets held, in holding order. */
+    private static Asset[] held(Portfolio p) {
+        Asset[] out = new Asset[p.count()];
+        for (int i = 0; i < p.count(); i++) out[i] = p.get(i).getAsset();
+        return out;
     }
 
     /** Line chart of what today's holdings were worth each month, with what was invested. */

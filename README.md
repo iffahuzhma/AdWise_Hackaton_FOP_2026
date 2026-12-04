@@ -107,7 +107,7 @@ Done and working:
 
 - **GUI:** login, register, browse assets with a price chart for each, dashboard (key figures, your risk limits, a zakat estimate and
   recent activity), risk quiz with what each profile means, build a portfolio with a live
-  pie chart, your portfolio with a value-over-time chart and "why these assets?" cards, rebalance with a preview of every
+  bar chart of the weights, coloured by kind of investment, your portfolio with a value-over-time chart and "why these assets?" cards, rebalance with a preview of every
   trade, transactions with a summary, the
   Ask AdWise chat, and the admin's asset manager and investor list.
 - **Backend:** SHA-256 login, a 12-question risk quiz (risk capacity and risk tolerance), the Monte Carlo optimiser (20,000 draws, seed 42)
@@ -160,7 +160,7 @@ All screens are built; nothing in the code is marked `TODO` any more (the
 
 | Member | Role | Owns |
 |---|---|---|
-| A | Frontend | `ui/`: every screen, `PieChartCanvas`, theme |
+| A | Frontend | `ui/`: every screen, `AllocationChart`, theme |
 | B | Backend | `model/`, `store/`, `service/`, `quant/`, `AdWiseApp` |
 | C | Documentation | `exception/`, `io/`, the data files, class diagram, report |
 | D | Video & floater | `ai/`, `QuantCheck`, the video |
