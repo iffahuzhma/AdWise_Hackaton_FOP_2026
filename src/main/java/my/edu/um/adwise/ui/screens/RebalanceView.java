@@ -33,7 +33,7 @@ public class RebalanceView {
             Label status = new Label(off ? "Rebalance" : "OK");
             status.getStyleClass().add(off ? "status-bad" : "status-ok");
 
-            double rm = trade[i] * p.get(i).getAsset().getPrices().latest();
+            double rm = trade[i] * p.get(i).getAsset().currentPrice();
             String action;
             if (Math.abs(rm) < 0.01) {
                 action = "No change";
@@ -71,7 +71,7 @@ public class RebalanceView {
                 Screens.tile("Would buy", Screens.money(buys), "of what shrank"),
                 Screens.tile("Last rebalanced", lastRebalanced(r), "target set on " + p.getDate()));
 
-        return Screens.page("Rebalance", figures, grid, summary, rebalance,
+        return Screens.page("Rebalance", Screens.priceBar(r, Screen.REBALANCE), figures, grid, summary, rebalance,
                 Screens.note("Prices move when the admin adds a new month's price. "
                         + "Rebalancing sells what grew and buys what shrank, at today's prices."));
     }

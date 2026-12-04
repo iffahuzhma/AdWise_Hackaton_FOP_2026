@@ -4,6 +4,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.concurrent.Task;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
@@ -13,7 +14,9 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import my.edu.um.adwise.model.asset.Asset;
 import my.edu.um.adwise.model.user.Investor;
+import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.ui.Router;
 import my.edu.um.adwise.ui.widgets.PieChartCanvas;
 
@@ -165,6 +168,60 @@ public class Screens {
             if (n == null) sw.fire();
         });
         return card;
+    }
+
+    /**
+     * A line saying where today's prices come from, with a Refresh prices button.
+     * Refreshing takes a few seconds, so it runs on a background thread, then
+     * shows the same screen again with the new prices.
+     */
+    public static HBox priceBar(Router r, Screen here) {
+        Label status = note(r.app().priceStatus());
+        status.setMaxWidth(560);
+        Button refresh = new Button("Refresh prices");
+        refresh.setOnAction(e -> {
+            refresh.setDisable(true);
+            refresh.setText("Refreshing...");
+            Task<Integer> task = new Task<>() {
+                @Override
+                protected Integer call() {
+                    return r.app().refreshPrices();
+                }
+            };
+            task.setOnSucceeded(ev -> r.show(here));
+            task.setOnFailed(ev -> r.show(here));
+            Thread t = new Thread(task);
+            t.setDaemon(true);
+            t.start();
+        });
+        HBox bar = new HBox(12, refresh, status);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        return bar;
+    }
+
+    /**
+     * An asset's price now, with a short note for a table: "live 16:56" for a price
+     * from today, "live 3 Dec" for an older one, "saved 4 Dec" offline, or "Nov 2026 close".
+     */
+    public static VBox priceCell(Asset a) {
+        String note = a.priceNote();
+        if (a.hasLivePrice()) {
+            String when = a.getLiveWhen();                       // "4 Dec 2026, 16:56"
+            int comma = when.indexOf(',');
+            String day = comma > 0 ? when.substring(0, comma) : when;
+            String time = comma > 0 ? when.substring(comma + 1).trim() : "";
+            boolean today = day.equals(todayText());
+            String what = a.isLivePriceSaved() ? "saved " : "live ";
+            note = what + (today && !a.isLivePriceSaved() ? time : day.substring(0, day.lastIndexOf(' ')));
+        }
+        return nameCell(String.format("RM %.4f", a.currentPrice()), note, 150);
+    }
+
+    /** Today in Malaysia, written like the price times: "4 Dec 2026". */
+    private static String todayText() {
+        String[] names = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+        java.time.LocalDate d = java.time.LocalDate.now(java.time.ZoneOffset.ofHours(8));
+        return d.getDayOfMonth() + " " + names[d.getMonthValue() - 1] + " " + d.getYear();
     }
 
     /** Turns a check box or radio button into a full-width tile that is easy to click. */

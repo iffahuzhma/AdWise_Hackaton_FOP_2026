@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import my.edu.um.adwise.exception.*;
 import my.edu.um.adwise.ai.LlmProfiler;
 import my.edu.um.adwise.ai.ProfileAssessment;
+import my.edu.um.adwise.io.LivePrices;
 import my.edu.um.adwise.io.MarketRates;
 import my.edu.um.adwise.model.profile.Aggressive;
 import my.edu.um.adwise.model.profile.Conservative;
@@ -227,7 +228,7 @@ public class ExceptionCheck {
         System.out.println("\n10. Zakat estimate");
         rule("wealth below the RM38,748 nisab: none due", app.zakatDue() == 0);
         Files.writeString(dir.resolve("config.txt"),
-                "LIVE_RATES=false\nNISAB=5000\nNISAB_SOURCE=test figure\n");
+                "LIVE_RATES=false\nLIVE_PRICES=false\nNISAB=5000\nNISAB_SOURCE=test figure\n");
         app = open(dir);                       // reads the new nisab from config.txt
         app.login("aisyah", "pass123");
         rule("nisab is read from config.txt", app.nisab() == 5000);
@@ -276,6 +277,29 @@ public class ExceptionCheck {
         app.logout();
         app.login("aisyah", "pass123");
         rule("logging in again starts a fresh conversation", app.chatHistory().length == 0);
+
+        // ---------------- 13. live prices ----------------
+        System.out.println("\n13. Live prices (offline: a real Yahoo reply saved as text)");
+        double[] q = LivePrices.parseYahoo("{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"MYR\","
+                + "\"symbol\":\"5347.KL\",\"regularMarketTime\":1796374598,\"gmtoffset\":28800,"
+                + "\"regularMarketPrice\":12.9,\"regularMarketChangePercent\":-0.922}}]}}");
+        rule("reads the price (12.9) and its time from a Yahoo reply", q[0] == 12.9 && q[1] == 1796374598);
+        Asset utility = find("STK1");
+        rule("with no live price, the current price is the last monthly close",
+                !utility.hasLivePrice() && utility.currentPrice() == utility.getPrices().latest()
+                && utility.priceNote().endsWith("close"));
+
+        Files.writeString(dir.resolve("live.txt"), "STK1|12.00|4 Dec 2026, 16:56\n");
+        app = open(dir);                                  // offline: reads the saved live.txt
+        app.login("aisyah", "pass123");
+        utility = find("STK1");
+        rule("offline, it uses the price saved in live.txt (RM12.00) and says so",
+                utility.currentPrice() == 12.00 && utility.priceNote().contains("saved") && utility.priceNote().contains("offline"));
+        rule("the returns and volatility still come from the monthly prices",
+                utility.getPrices().latest() == 11.60);
+        Portfolio bought = app.invest(four, goodWeights, 4, 1000);
+        rule("bought at today's price, it is worth what was paid (RM1,000.00)",
+                Math.abs(bought.totalValue() - 1000) < 0.005);
 
         summary();
     }
@@ -359,7 +383,7 @@ public class ExceptionCheck {
             out.println("INV|u004|zara|" + AuthService.hash("pass456") + "|-|true|0|10000.00");
         }
         Files.writeString(dir.resolve("portfolios.txt"), "");
-        Files.writeString(dir.resolve("config.txt"), "LIVE_RATES=false\n");   // never go online here
+        Files.writeString(dir.resolve("config.txt"), "LIVE_RATES=false\nLIVE_PRICES=false\n");   // never go online here
         Files.writeString(dir.resolve("transactions.txt"), "");
         return dir;
     }

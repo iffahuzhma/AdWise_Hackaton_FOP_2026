@@ -91,7 +91,7 @@ public class PortfolioView {
         Label rate = Screens.note("Sharpe ratio = (return - risk-free return) / volatility. "
                 + "Risk-free return: " + r.app().riskFreeSource() + ".");
 
-        return Screens.page("Your Portfolio", value, risk, rate,
+        return Screens.page("Your Portfolio", Screens.priceBar(r, Screen.PORTFOLIO), value, risk, rate,
                 new FlowPane(24, 16, grid, Screens.pie(labels, weights, n)),
                 Screens.section("Value over time"), valueChart(r, p),
                 Screens.section("Why these assets?"), cards, source);
@@ -102,12 +102,24 @@ public class PortfolioView {
         double[] history = r.app().portfolioHistory(p);
         int months = history.length;
         PriceSeries first = p.get(0).getAsset().getPrices();
-        String[] labels = new String[months];
-        for (int k = 0; k < months; k++)
+
+        // the month-end values, plus today's value as a last "Now" point if prices are live
+        boolean live = false;
+        for (int i = 0; i < p.count(); i++) if (p.get(i).getAsset().hasLivePrice()) live = true;
+        int points = live ? months + 1 : months;
+        double[] values = new double[points];
+        String[] labels = new String[points];
+        for (int k = 0; k < months; k++) {
+            values[k] = history[k];
             labels[k] = LineChartCanvas.monthLabel(first.getStartMonth(), first.count() - months + k);
+        }
+        if (live) {
+            values[months] = p.totalValue();
+            labels[months] = "Now";
+        }
 
         LineChartCanvas chart = new LineChartCanvas(560, 250);
-        chart.setData(history, months, labels, p.getInvested(),
+        chart.setData(values, points, labels, p.getInvested(),
                 "Invested " + Screens.money(p.getInvested()));
 
         String change = "";
@@ -117,7 +129,8 @@ public class PortfolioView {
                     + (c >= 0 ? "up " : "down ") + Screens.pct(Math.abs(c)) + ". ";
         }
         VBox box = new VBox(8, chart, Screens.note(change
-                + "Each point is what your holdings today would have been worth at that month's prices. "
+                + "Each point is what your holdings today would have been worth at that month's prices"
+                + (live ? "; the last point, Now, is their value at today's prices. " : ". ")
                 + "Past prices do not promise future returns."));
         box.getStyleClass().add("card");
         return box;

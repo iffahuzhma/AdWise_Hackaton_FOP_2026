@@ -31,7 +31,7 @@ public class RebalanceService {
         double[] change = new double[p.count()];
         for (int i = 0; i < p.count(); i++) {
             Holding h = p.get(i);
-            double targetUnits = total * h.getTargetWeight() / h.getAsset().getPrices().latest();
+            double targetUnits = total * h.getTargetWeight() / h.getAsset().currentPrice();
             change[i] = targetUnits - h.getUnits();
         }
         return change;
@@ -42,7 +42,7 @@ public class RebalanceService {
         double total = p.totalValue();
         for (int i = 0; i < p.count(); i++) {
             Holding h = p.get(i);
-            h.setUnits(total * h.getTargetWeight() / h.getAsset().getPrices().latest());
+            h.setUnits(total * h.getTargetWeight() / h.getAsset().currentPrice());
         }
         p.setDate(today);
     }

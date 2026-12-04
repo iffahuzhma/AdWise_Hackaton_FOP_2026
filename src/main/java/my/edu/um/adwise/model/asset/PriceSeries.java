@@ -33,6 +33,20 @@ public class PriceSeries {
         return priceCount == 0 ? 0 : prices[priceCount - 1];
     }
 
+    /** The month of the latest price, e.g. "2026-11"; startMonth if there is none. */
+    public String latestMonth() {
+        int year = Integer.parseInt(startMonth.substring(0, 4));
+        int month = Integer.parseInt(startMonth.substring(5, 7)) - 1 + Math.max(0, priceCount - 1);  // 0 = Jan
+        return (year + month / 12) + "-" + (month % 12 < 9 ? "0" : "") + (month % 12 + 1);
+    }
+
+    /** "Nov 2026" for the latest price. */
+    public String latestMonthName() {
+        String[] names = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+        String m = latestMonth();
+        return names[Integer.parseInt(m.substring(5, 7)) - 1] + " " + m.substring(0, 4);
+    }
+
     /** Monthly simple returns: r_t = (P_t - P_t-1) / P_t-1. Length is count() - 1. */
     public double[] monthlyReturns() {
         if (priceCount < 2) return new double[0];

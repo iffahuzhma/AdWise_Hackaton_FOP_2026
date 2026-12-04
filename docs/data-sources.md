@@ -90,5 +90,18 @@ only about 1 in 20,000 random mixes puts 70% into the three safe assets when nin
 are shares or REITs. Picking the sukuk funds, the money market index and two or three others
 works well.
 
+## Live prices
+
+`data/quotes.txt` maps each asset to a live source. At start-up and on Refresh prices the app
+fetches all of them at once (`io/LivePrices.java`):
+
+- Bursa shares and REITs: Yahoo Finance's quote for the `.KL` code, in RM, during trading hours.
+- Sukuk funds: their latest US-dollar price (the last New York close) × today's ringgit rate.
+- Money market index: its November 2026 value grown to today at BNM's overnight Islamic rate.
+
+These live prices value, buy and rebalance portfolios. The monthly prices above stay the only
+input to returns, volatility and the optimiser. The last live prices are saved in
+`data/live.txt` for offline use.
+
 To refresh the prices later, repeat the same steps for the newest 36 months and keep the same
 format: `code|startMonth|p1|p2|...` with prices oldest first.

@@ -112,7 +112,7 @@ public class AdvisorFacts {
         String buys = "";
         for (int i = 0; i < portfolio.count(); i++) {
             Asset a = portfolio.get(i).getAsset();
-            double rm = trades[i] * a.getPrices().latest();
+            double rm = trades[i] * a.currentPrice();
             if (Math.abs(rm) < 0.01) continue;
             String part = a.getName() + " (" + money(Math.abs(rm)) + ")";
             if (trades[i] < 0) sells += (sells.isEmpty() ? "" : ", ") + part;

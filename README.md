@@ -85,7 +85,7 @@ java -cp target/classes my.edu.um.adwise.quant.QuantCheck
 amount, a 50% weight, a non-compliant asset in Shariah-only mode and so on), checks that each
 one raises the right exception, then restarts and checks that cash and portfolios come back
 the same. It works on a copy of the data in a temporary folder, so `data/` is never touched.
-It should print `74 passed, 0 failed`.
+It should print `79 passed, 0 failed`.
 
 ```bash
 java -cp target/classes my.edu.um.adwise.ExceptionCheck
@@ -116,6 +116,14 @@ Done and working:
   in every Sharpe ratio) and Kijang Emas gold price (the zakat nisab is 85 g of gold) from BNM's
   free Open API. The last ones fetched are saved in `data/rates.txt`, so offline it uses those,
   and the screen says which. `LIVE_RATES=false` in `config.txt` turns fetching off.
+- **Live prices:** at start-up, and with a Refresh prices button, the app fetches today's price
+  for every asset (Bursa shares and REITs from Yahoo Finance, the sukuk funds in US dollars at
+  today's ringgit rate, the money market index from Bank Negara) at the same time, for up to 6
+  seconds. Portfolios are valued, bought and rebalanced at these prices, and each price shows
+  its time. Offline it uses `data/live.txt`, the copy saved at the last refresh, or the last
+  monthly close; the screen says which. The optimiser still uses the monthly prices only.
+  `LIVE_PRICES=false` in `config.txt` turns fetching off. Yahoo's quote service is free but
+  unofficial, which is why the fallback matters.
 - **AI:** two features on ILMU's chat API, each with a rule-based offline fallback, so they work
   with no key or no internet:
   - **the risk profile:** ILMU reads all 12 quiz answers and decides Conservative, Moderate or
@@ -127,7 +135,7 @@ Done and working:
     finance terms (English or Malay). It gets your real figures, remembers the last 2 questions,
     and is told never to give buy or sell tips, predict prices, invent numbers or rule on
     Shariah status itself.
-- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (74 checks: all 9 exceptions
+- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (79 checks: all 9 exceptions
   fire, data survives a restart, and the zakat estimate), all passing.
 
 Still to do:

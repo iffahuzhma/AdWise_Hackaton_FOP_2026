@@ -37,7 +37,7 @@ public class BrowseView {
         detail.getStyleClass().add("card");
         showDetail(r, detail, assets[0]);
 
-        GridPane grid = Screens.grid("Code", "Asset", "Type", "Risk", "Shariah", "Latest price", "");
+        GridPane grid = Screens.grid("Code", "Asset", "Type", "Risk", "Shariah", "Price now", "");
         for (int i = 0; i < assets.length; i++) {
             Asset a = assets[i];
             Label shariahLabel = new Label(a.isShariahCompliant() ? "Compliant" : "Not compliant");
@@ -51,12 +51,12 @@ public class BrowseView {
                     new Label(a.typeCode()),
                     new Label(a.riskCategory().toString().replace('_', ' ')),
                     shariahLabel,
-                    new Label(String.format("RM %.4f", a.getPrices().latest())),
+                    Screens.priceCell(a),
                     view);
         }
 
         Label hint = Screens.note("Pick the assets you want on the Build portfolio screen.");
-        return Screens.page("Browse Assets", shariah, detail, grid, hint);
+        return Screens.page("Browse Assets", Screens.priceBar(r, Screen.BROWSE), shariah, detail, grid, hint);
     }
 
     /** Fills the top card with one asset's key figures and its monthly price chart. */
@@ -71,20 +71,26 @@ public class BrowseView {
         String change = Double.isNaN(stats[2]) ? "-"
                 : (stats[2] >= 0 ? "+" : "") + Screens.pct(stats[2]);
         FlowPane figures = Screens.tiles(
-                Screens.tile("Latest price", String.format("RM %.4f", prices.latest()),
-                        n == 0 ? "no prices yet" : "for " + LineChartCanvas.monthLabel(prices.getStartMonth(), n - 1)),
+                Screens.tile("Price now", String.format("RM %.4f", a.currentPrice()),
+                        n == 0 ? "no prices yet" : a.priceNote()),
                 Screens.tile("Last 12 months", change, "price change"),
                 Screens.tile("Average return", Screens.pct(stats[0]), "a year, from monthly prices"),
                 Screens.tile("Volatility", Screens.pct(stats[1]), "how much it swings a year"));
 
-        double[] values = new double[n];
-        String[] months = new String[n];
+        // the monthly closes, plus today's price as a last "Now" point if there is one
+        int points = a.hasLivePrice() ? n + 1 : n;
+        double[] values = new double[points];
+        String[] months = new String[points];
         for (int i = 0; i < n; i++) {
             values[i] = prices.get(i);
             months[i] = LineChartCanvas.monthLabel(prices.getStartMonth(), i);
         }
+        if (a.hasLivePrice()) {
+            values[n] = a.currentPrice();
+            months[n] = "Now";
+        }
         LineChartCanvas chart = new LineChartCanvas(560, 240);
-        chart.setData(values, n, months, Double.NaN, "");
+        chart.setData(values, points, months, Double.NaN, "");
 
         detail.getChildren().setAll(heading, Screens.note(a.describe()), figures,
                 Screens.section("Monthly price"), chart,

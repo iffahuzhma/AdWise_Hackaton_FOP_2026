@@ -161,7 +161,7 @@ public class PortfolioService {
         double[] w = normalise(weights, n);       // exactly 100% after rounding on screen
         Portfolio p = new Portfolio(inv.getId(), amount, today);
         for (int i = 0; i < n; i++) {
-            double units = amount * w[i] / chosen[i].getPrices().latest();
+            double units = amount * w[i] / chosen[i].currentPrice();   // bought at today's price
             p.addHolding(new Holding(chosen[i], w[i], units));
         }
         inv.setCash(available(inv, existing) - amount);   // old portfolio sold first

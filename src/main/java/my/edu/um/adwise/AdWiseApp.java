@@ -18,6 +18,7 @@ import my.edu.um.adwise.ai.RuleBasedExplainer;
 import my.edu.um.adwise.exception.*;
 import my.edu.um.adwise.io.Config;
 import my.edu.um.adwise.io.FileManager;
+import my.edu.um.adwise.io.LivePrices;
 import my.edu.um.adwise.io.MarketRates;
 import my.edu.um.adwise.model.asset.Asset;
 import my.edu.um.adwise.model.asset.PriceSeries;
@@ -74,6 +75,8 @@ public class AdWiseApp {
     private String lastExplainerLabel = "";
 
     private final MarketRates rates;
+    private final LivePrices livePrices;
+    private final boolean livePricesOn;
     private final double riskFree;
     private User current;
 
@@ -81,6 +84,8 @@ public class AdWiseApp {
         Config config = new Config(dataDir + "/config.txt");
         files = new FileManager(dataDir);
         rates = MarketRates.load(dataDir, config);     // BNM live, else saved, else config
+        livePrices = new LivePrices(dataDir);
+        livePricesOn = !config.get("LIVE_PRICES", "true").equalsIgnoreCase("false");
         riskFree = rates.riskFree();
         portfolioService = new PortfolioService(new Optimizer(
                 config.getInt("SIMULATIONS", 20000),
@@ -97,6 +102,34 @@ public class AdWiseApp {
     /** Loads every data file. Call once at start-up. */
     public void start() {
         files.loadAll(users, assets, portfolios, transactions);
+        livePrices.loadSaved(assets);                  // yesterday's prices if we are offline
+        if (livePricesOn) livePrices.refresh(assets);  // today's, if the internet answers in time
+    }
+
+    // ---------------- live prices ----------------
+
+    /** Fetches today's prices again. Returns how many came in. Takes up to a few seconds. */
+    public int refreshPrices() {
+        return livePrices.refresh(assets);
+    }
+
+    /** One line for the screen, e.g. "Live prices for 13 of 13 assets. From ..." */
+    public String priceStatus() {
+        int live = 0, saved = 0, total = 0;
+        for (int i = 0; i < assets.count(); i++) {
+            Asset a = assets.get(i);
+            if (!a.isActive()) continue;
+            total++;
+            if (a.hasLivePrice() && a.isLivePriceSaved()) saved++;
+            else if (a.hasLivePrice()) live++;
+        }
+        if (live > 0)
+            return "Live prices for " + live + " of " + total + " assets, each with its time. "
+                    + "From Yahoo Finance (unofficial) and Bank Negara Malaysia.";
+        if (saved > 0)
+            return "Offline: showing the prices saved at the last refresh"
+                    + (saved < total ? " (" + saved + " of " + total + " assets; the rest use their monthly close)." : ".");
+        return "Offline: showing each asset's last monthly close.";
     }
 
     // ---------------- login ----------------

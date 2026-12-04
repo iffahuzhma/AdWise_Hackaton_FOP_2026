@@ -19,7 +19,7 @@ public class Holding {
     }
 
     public double currentValue() {
-        return units * asset.getPrices().latest();
+        return units * asset.currentPrice();          // today's price if there is one
     }
 
     /** "assetId:targetWeight:units", one field of portfolios.txt. */

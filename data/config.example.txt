@@ -7,6 +7,9 @@ SIMULATIONS=20000
 # and the Kijang Emas gold price sets the zakat nisab (85 g of gold). The last ones
 # fetched are kept in rates.txt for when the app is offline. false = never fetch.
 LIVE_RATES=true
+# Today's prices for valuing portfolios (Yahoo Finance and Bank Negara; see data/quotes.txt).
+# The last ones fetched are kept in live.txt for when the app is offline. false = never fetch.
+LIVE_PRICES=true
 # Used only if BNM cannot be reached and rates.txt is missing:
 RISK_FREE=0.03
 # NISAB is Lembaga Zakat Selangor's figure for July-December 2026.

@@ -41,7 +41,7 @@ public class DashboardView {
                         p == null ? "no portfolio yet" : p.count() + " holdings"),
                 gainTile);
 
-        VBox page = new VBox(16, figures, Screens.shariahSwitch(r, null),
+        VBox page = new VBox(16, Screens.priceBar(r, Screen.DASHBOARD), figures, Screens.shariahSwitch(r, null),
                 new FlowPane(16, 16, profileCard(r, inv, p), zakatCard(r)));
 
         if (p != null && r.app().needsRebalance(p)) {
