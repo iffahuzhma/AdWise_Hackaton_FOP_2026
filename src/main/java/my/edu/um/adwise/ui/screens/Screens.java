@@ -5,6 +5,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Button;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -23,6 +24,8 @@ public class Screens {
         for (int i = 0; i < content.length; i++) box.getChildren().add(content[i]);
         ScrollPane sp = new ScrollPane(box);
         sp.setFitToWidth(true);
+        // a short page still fills the window, so its background does not stop halfway
+        sp.viewportBoundsProperty().addListener((obs, old, now) -> box.setMinHeight(now.getHeight()));
         return sp;
     }
 
@@ -84,6 +87,29 @@ public class Screens {
         VBox box = new VBox(2, n, d);
         box.setMaxWidth(maxWidth);
         return box;
+    }
+
+    /** A small card with a grey caption over a big number, for rows of key figures. */
+    public static VBox tile(String caption, String value, String detail) {
+        Label c = note(caption);
+        Label v = new Label(value);
+        v.getStyleClass().add("result-text");
+        VBox box = new VBox(4, c, v);
+        if (detail != null) box.getChildren().add(note(detail));
+        box.getStyleClass().add("card");
+        box.setPrefWidth(185);
+        box.setMinWidth(160);
+        return box;
+    }
+
+    /** A row of tiles that wraps onto a new line when the window is narrow. */
+    public static FlowPane tiles(Node... tiles) {
+        return new FlowPane(14, 14, tiles);
+    }
+
+    /** "+RM 120.00" or "-RM 40.00": money with its sign, for gains and losses. */
+    public static String signedMoney(double x) {
+        return (x < 0 ? "-" : "+") + money(Math.abs(x));
     }
 
     /** The one main action on a screen: the yellow button. */

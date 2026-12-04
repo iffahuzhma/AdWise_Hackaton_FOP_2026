@@ -3,8 +3,10 @@ package my.edu.um.adwise.ui.screens;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import my.edu.um.adwise.model.portfolio.Portfolio;
+import my.edu.um.adwise.model.portfolio.Transaction;
 import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.ui.Router;
 
@@ -20,18 +22,34 @@ public class RebalanceView {
         }
 
         double[] drift = r.app().drift(p);
-        GridPane grid = Screens.grid("Asset", "Target", "Current", "Drift", "Status");
+        double[] trade = r.app().rebalancePreview(p);      // units to buy (+) or sell (-)
+        GridPane grid = Screens.grid("Asset", "Target", "Current", "Drift", "Status", "Rebalancing would");
         int flagged = 0;
+        double sells = 0;
+        double buys = 0;
         for (int i = 0; i < p.count(); i++) {
             boolean off = Math.abs(drift[i]) > 0.05;
             if (off) flagged++;
             Label status = new Label(off ? "Rebalance" : "OK");
             status.getStyleClass().add(off ? "status-bad" : "status-ok");
+
+            double rm = trade[i] * p.get(i).getAsset().getPrices().latest();
+            String action;
+            if (Math.abs(rm) < 0.01) {
+                action = "No change";
+            } else if (trade[i] > 0) {
+                action = String.format("Buy %.4f units (%s)", trade[i], Screens.money(rm));
+                buys += rm;
+            } else {
+                action = String.format("Sell %.4f units (%s)", -trade[i], Screens.money(-rm));
+                sells -= rm;
+            }
+
             Screens.row(grid, i + 1, new Label(p.get(i).getAsset().getName()),
                     new Label(Screens.pct(p.get(i).getTargetWeight())),
                     new Label(Screens.pct(p.currentWeight(i))),
                     new Label(String.format("%+.1f pts", drift[i] * 100)),
-                    status);
+                    status, new Label(action));
         }
 
         Label summary = new Label(flagged == 0
@@ -47,8 +65,22 @@ public class RebalanceView {
             r.show(Screen.REBALANCE);
         });
 
-        return Screens.page("Rebalance", grid, summary, rebalance,
+        FlowPane figures = Screens.tiles(
+                Screens.tile("Holdings off target", flagged + " of " + p.count(), "more than 5 points away"),
+                Screens.tile("Would sell", Screens.money(sells), "of what grew"),
+                Screens.tile("Would buy", Screens.money(buys), "of what shrank"),
+                Screens.tile("Last rebalanced", lastRebalanced(r), "target set on " + p.getDate()));
+
+        return Screens.page("Rebalance", figures, grid, summary, rebalance,
                 Screens.note("Prices move when the admin adds a new month's price. "
                         + "Rebalancing sells what grew and buys what shrank, at today's prices."));
+    }
+
+    /** Date of the newest REBALANCE transaction, or "Never". */
+    private static String lastRebalanced(Router r) {
+        Transaction[] tx = r.app().myTransactions();         // newest first
+        for (int i = 0; i < tx.length; i++)
+            if (tx[i].getType().equals("REBALANCE")) return tx[i].getDate();
+        return "Never";
     }
 }

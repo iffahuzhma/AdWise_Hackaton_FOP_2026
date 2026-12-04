@@ -1,6 +1,10 @@
 # Copy this file to config.txt. config.txt is git-ignored: never commit or submit your API key.
 # Without a key the app uses the rule-based explainer, so it still runs for the marker.
 SEED=42
+# Zakat: the nisab (85 g of gold, in RM) changes twice a year and differs by state.
+# This is Lembaga Zakat Selangor's figure for July-December 2026.
+NISAB=38748
+NISAB_SOURCE=Lembaga Zakat Selangor, July-December 2026
 SIMULATIONS=20000
 RISK_FREE=0.03
 

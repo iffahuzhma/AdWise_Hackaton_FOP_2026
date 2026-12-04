@@ -192,6 +192,16 @@ public class ExceptionCheck {
         double total = ((Investor) app.currentUser()).getCash() + app.myPortfolio().totalValue();
         rule("rebuilding keeps cash + portfolio the same", Math.abs(total - (cash + value)) < 0.01);
 
+        // ---------------- 10. zakat ----------------
+        System.out.println("\n10. Zakat estimate");
+        rule("wealth below the RM38,748 nisab: none due", app.zakatDue() == 0);
+        Files.writeString(dir.resolve("config.txt"), "NISAB=5000\nNISAB_SOURCE=test figure\n");
+        app = open(dir);                       // reads the new nisab from config.txt
+        app.login("aisyah", "pass123");
+        rule("nisab is read from config.txt", app.nisab() == 5000);
+        rule("above the nisab: 2.5% of cash + portfolio",
+                Math.abs(app.zakatDue() - 0.025 * app.myWealth()) < 0.005 && app.zakatDue() > 0);
+
         summary();
     }
 

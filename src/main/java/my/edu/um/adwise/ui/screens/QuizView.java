@@ -6,8 +6,12 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.exception.AdWiseException;
+import my.edu.um.adwise.model.profile.Aggressive;
+import my.edu.um.adwise.model.profile.Conservative;
+import my.edu.um.adwise.model.profile.Moderate;
 import my.edu.um.adwise.model.profile.RiskProfile;
 import my.edu.um.adwise.model.user.Investor;
 import my.edu.um.adwise.model.user.Screen;
@@ -57,6 +61,9 @@ public class QuizView {
             resultCard.setManaged(false);
         }
 
+        FlowPane cards = new FlowPane(14, 14);
+        fillProfileCards(cards, inv.getProfile());
+
         Button submit = Screens.primary("See my result");
         if (inv.getProfile() != null) submit.getStyleClass().remove("primary");
         Parent[] page = new Parent[1];          // filled in below, so the button can scroll it
@@ -69,6 +76,7 @@ public class QuizView {
                 RiskProfile p = r.app().submitQuiz(answers);   // InvalidInput if any is -1
                 result.setText("Your risk profile: " + Screens.titleCase(p.name()));
                 advice.setText(p.getAdvice());
+                fillProfileCards(cards, p);                    // move the "Your profile" tag
                 resultCard.setVisible(true);
                 resultCard.setManaged(true);
                 submit.getStyleClass().remove("primary");     // the next step is now the main action
@@ -78,7 +86,32 @@ public class QuizView {
             }
         });
 
-        page[0] = Screens.page("Risk Quiz", resultCard, list, submit);
+        page[0] = Screens.page("Risk Quiz", resultCard, list, submit,
+                Screens.section("What the profiles mean"), cards);
         return page[0];
+    }
+
+    /** One card per profile: its score range, its limits, and which one is yours. */
+    private static void fillProfileCards(FlowPane cards, RiskProfile mine) {
+        RiskProfile[] all = { new Conservative(), new Moderate(), new Aggressive() };
+        String[] scores = { "Score 5-11", "Score 12-18", "Score 19-25" };   // RiskProfile.fromScore
+        cards.getChildren().clear();
+        for (int i = 0; i < all.length; i++) {
+            Label name = new Label(Screens.titleCase(all[i].name()));
+            name.getStyleClass().add("card-heading");
+            Label advice = new Label(all[i].getAdvice());
+            advice.setWrapText(true);
+            VBox card = new VBox(6, name, Screens.note(scores[i]), advice,
+                    new Label("Volatility up to " + Screens.pct(all[i].maxVolatility())),
+                    new Label("Shares and REITs up to " + Screens.pct(all[i].maxEquityShare())));
+            if (mine != null && mine.name().equals(all[i].name())) {
+                Label yours = new Label("Your profile");
+                yours.getStyleClass().add("success-text");
+                card.getChildren().add(1, yours);
+            }
+            card.getStyleClass().add("card");
+            card.setPrefWidth(250);
+            cards.getChildren().add(card);
+        }
     }
 }

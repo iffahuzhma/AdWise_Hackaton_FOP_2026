@@ -44,6 +44,7 @@ public class AdWiseApp {
     private final PortfolioService portfolioService;
     private final RebalanceService rebalanceService = new RebalanceService();
     private final AdminService adminService = new AdminService(assets);
+    private final ZakatService zakatService;
 
     private final LlmExplainer llm;
     private final Explainer rules = new RuleBasedExplainer();
@@ -60,6 +61,8 @@ public class AdWiseApp {
                 config.getInt("SIMULATIONS", 20000),
                 riskFree,
                 config.getInt("SEED", 42)));
+        zakatService = new ZakatService(config.getDouble("NISAB", 38748),
+                config.get("NISAB_SOURCE", "Lembaga Zakat Selangor, July-December 2026"));
         llm = new LlmExplainer(config.get("LLM_API_URL", ""),
                 config.get("LLM_API_KEY", ""), config.get("LLM_MODEL", ""));
     }
@@ -212,9 +215,26 @@ public class AdWiseApp {
         return p;
     }
 
+    /** Units each holding would buy (+) or sell (-) if the investor rebalanced now. */
+    public double[] rebalancePreview(Portfolio p) { return rebalanceService.previewTrades(p); }
+
     public Transaction[] myTransactions() {
         return transactions.forUser(investor().getId());
     }
+
+    // ---------------- zakat ----------------
+
+    /** The investor's wealth in AdWise: cash plus what their portfolio is worth now. */
+    public double myWealth() {
+        Portfolio p = myPortfolio();
+        return investor().getCash() + (p == null ? 0 : p.totalValue());
+    }
+
+    public double zakatDue() { return zakatService.due(myWealth()); }
+
+    public double nisab() { return zakatService.getNisab(); }
+
+    public String nisabSource() { return zakatService.getSource(); }
 
     // ---------------- admin ----------------
 

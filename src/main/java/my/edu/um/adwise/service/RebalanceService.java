@@ -22,6 +22,21 @@ public class RebalanceService {
         return false;
     }
 
+    /**
+     * What rebalance() would trade, without doing it: for each holding, the units to
+     * buy (positive) or sell (negative) to get back to its target weight.
+     */
+    public double[] previewTrades(Portfolio p) {
+        double total = p.totalValue();
+        double[] change = new double[p.count()];
+        for (int i = 0; i < p.count(); i++) {
+            Holding h = p.get(i);
+            double targetUnits = total * h.getTargetWeight() / h.getAsset().getPrices().latest();
+            change[i] = targetUnits - h.getUnits();
+        }
+        return change;
+    }
+
     /** Resets every holding's units so it matches its target weight at today's prices. */
     public void rebalance(Portfolio p, String today) {
         double total = p.totalValue();
