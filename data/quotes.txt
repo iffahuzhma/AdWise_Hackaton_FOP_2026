@@ -1,0 +1,18 @@
+# id|source|symbol    Where each asset's live price comes from (see io/LivePrices.java).
+# YAHOO      Bursa share or REIT in RM, from Yahoo Finance (unofficial and free)
+# YAHOO_USD  a fund priced in US dollars, turned into RM at today's rate (Yahoo Finance MYR=X)
+# BNM_IMMF   the Islamic money market index, grown to today at Bank Negara's overnight Islamic rate
+# An asset with no line here is valued at its last monthly close.
+TENAGA|YAHOO|5347.KL
+IHH|YAHOO|5225.KL
+PCHEM|YAHOO|5183.KL
+BIMB|YAHOO|5258.KL
+SDG|YAHOO|5285.KL
+TM|YAHOO|4863.KL
+MAYBANK|YAHOO|1155.KL
+KLCC|YAHOO|5235SS.KL
+AXREIT|YAHOO|5106.KL
+ALAQAR|YAHOO|5116.KL
+SPSK|YAHOO_USD|SPSK
+FGSUKUK|YAHOO_USD|0P00011R8U
+IMMF|BNM_IMMF|-

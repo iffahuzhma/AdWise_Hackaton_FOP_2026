@@ -1,8 +1,20 @@
 # TYPE|id|name|sector|shariah|status
 # TYPE is STOCK, REIT, BOND or MMF. shariah is COMPLIANT or NON_COMPLIANT. status is ACTIVE or INACTIVE.
-# TODO(C): replace these four synthetic placeholders with the real 10-12 assets.
-#          Take each Shariah status from the Securities Commission's Shariah-compliant list.
-STOCK|STK1|Sample Utilities Bhd|Utilities|COMPLIANT|ACTIVE
-REIT|REIT1|Sample Islamic REIT|Property|COMPLIANT|ACTIVE
-BOND|SUK1|Sample Sukuk Fund|Fixed income|COMPLIANT|ACTIVE
-MMF|MMF1|Sample Islamic Money Market Fund|Cash|COMPLIANT|ACTIVE
+# Real assets, prices to Nov 2026. Shariah status of the Bursa shares: the SC's list of
+# 27 Nov 2026; of the REITs: the SC's list of Islamic REITs. Maybank is not on the SC list.
+# The two sukuk funds are certified by their own Shariah boards (they are not Bursa-listed).
+# IMMF is an index, not a fund: RM1.0000 at the end of Nov 2023, grown each day at BNM's
+# overnight Islamic interbank rate. See docs/data-sources.md.
+STOCK|TENAGA|Tenaga Nasional Bhd|Utilities|COMPLIANT|ACTIVE
+STOCK|IHH|IHH Healthcare Bhd|Healthcare|COMPLIANT|ACTIVE
+STOCK|PCHEM|PETRONAS Chemicals Group Bhd|Chemicals|COMPLIANT|ACTIVE
+STOCK|BIMB|Bank Islam Malaysia Bhd|Islamic banking|COMPLIANT|ACTIVE
+STOCK|SDG|SD Guthrie Bhd|Plantation|COMPLIANT|ACTIVE
+STOCK|TM|Telekom Malaysia Bhd|Telecommunications|COMPLIANT|ACTIVE
+STOCK|MAYBANK|Malayan Banking Bhd (Maybank)|Conventional banking|NON_COMPLIANT|ACTIVE
+REIT|KLCC|KLCC Property Holdings and KLCC REIT (stapled)|Office and retail property|COMPLIANT|ACTIVE
+REIT|AXREIT|Axis REIT|Industrial property|COMPLIANT|ACTIVE
+REIT|ALAQAR|Al-'Aqar Healthcare REIT|Healthcare property|COMPLIANT|ACTIVE
+BOND|SPSK|SP Funds Global Sukuk ETF (priced in RM)|Global sukuk|COMPLIANT|ACTIVE
+BOND|FGSUKUK|Franklin Global Sukuk Fund (priced in RM)|Global sukuk|COMPLIANT|ACTIVE
+MMF|IMMF|Islamic Money Market Index (BNM rates)|Islamic money market|COMPLIANT|ACTIVE

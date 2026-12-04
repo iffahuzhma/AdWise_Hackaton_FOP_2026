@@ -1,0 +1,15 @@
+# Today's prices, saved after the last refresh; used when the app is offline.
+# id|price in RM|when (Malaysia time)
+TENAGA|12.9|4 Dec 2026, 16:56
+IHH|7.66|4 Dec 2026, 16:56
+PCHEM|3.65|4 Dec 2026, 16:59
+BIMB|1.89|4 Dec 2026, 16:40
+SDG|5.85|4 Dec 2026, 16:54
+TM|7.41|4 Dec 2026, 16:52
+MAYBANK|10.3|4 Dec 2026, 16:59
+KLCC|8.23|4 Dec 2026, 16:52
+AXREIT|1.75|4 Dec 2026, 16:50
+ALAQAR|1.19|4 Dec 2026, 16:50
+SPSK|72.70367999999999|4 Dec 2026, 05:00
+FGSUKUK|35.3886|3 Dec 2026, 05:00
+IMMF|1.0912285025957895|4 Dec 2026, 19:35

@@ -1,140 +1,279 @@
-/* AdWise theme: white, blue and yellow. Owner: A */
+/* AdWise theme: navy, black, white and light yellow. Owner: A
+ *
+ *   navy        #0B2545   sidebar, main buttons, figures, chart lines
+ *   navy hover  #163A66
+ *   black       #111111   text, the top bar
+ *   white       #FFFFFF   cards and inputs
+ *   off-white   #FAFAF7   page background
+ *   light yellow #FFF3B0  active menu item, badges, highlights
+ *   yellow line #F2D35B   underlines and accents that must show on white
+ *   tile yellow #FFFAE3   figure tiles
+ *   grey lines  #E2E5EA   card borders and table rules
+ *   grey text   #4A5361   notes (contrast 8:1 on white)
+ */
 
 .root {
-    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", "Arial", sans-serif;
     -fx-font-size: 14px;
-    -fx-background-color: #F4F7FB;
-    -fx-accent: #0F3D91;
-    -fx-focus-color: #F2B705;
+    -fx-background-color: #FAFAF7;
+    -fx-accent: #0B2545;
+    -fx-focus-color: #0B2545;
     -fx-faint-focus-color: transparent;
 }
 
-.label { -fx-text-fill: #1F2A37; }
+.label { -fx-text-fill: #111111; }
 
-/* Page layout */
-.page { -fx-padding: 28; -fx-background-color: #F4F7FB; }
+/* ---------- page layout ---------- */
+.page { -fx-padding: 26 30; -fx-background-color: #FAFAF7; }
+
+/* top bar: black, with the brand in light yellow */
 .disclaimer {
-    -fx-background-color: #0F3D91;
-    -fx-padding: 10 20;
-    -fx-border-color: transparent transparent #F2B705 transparent;
-    -fx-border-width: 0 0 4 0;
+    -fx-background-color: #111111;
+    -fx-padding: 11 22;
+    -fx-spacing: 14;
 }
-.disclaimer .label { -fx-text-fill: #C9D6F0; -fx-font-size: 13px; }
-.brand { -fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold; }
+.disclaimer .label { -fx-text-fill: #E8EAED; -fx-font-size: 13px; }
+/* .disclaimer .brand beats .disclaimer .label, so the brand keeps its yellow */
+.disclaimer .brand { -fx-text-fill: #FFF3B0; -fx-font-size: 20px; -fx-font-weight: bold; }
 
-/* Text styles */
+/* ---------- text ---------- */
 .title {
-    -fx-text-fill: #0A2A5E;
-    -fx-font-size: 24px;
+    -fx-text-fill: #111111;
+    -fx-font-size: 28px;
     -fx-font-weight: bold;
     -fx-padding: 0 0 6 0;
-    -fx-border-color: transparent transparent #F2B705 transparent;
-    -fx-border-width: 0 0 3 0;
+    -fx-border-color: transparent transparent #F2D35B transparent;
+    -fx-border-width: 0 0 4 0;
 }
-.section-title { -fx-text-fill: #0A2A5E; -fx-font-size: 17px; -fx-font-weight: bold; }
-.result-text { -fx-text-fill: #0F3D91; -fx-font-size: 16px; -fx-font-weight: bold; }
-.error-text { -fx-text-fill: #B3261E; }
-.success-text { -fx-text-fill: #0F3D91; -fx-font-weight: bold; }
-.note-text { -fx-text-fill: #5B6B82; -fx-font-size: 12px; }
-.table-head { -fx-text-fill: #0A2A5E; -fx-font-weight: bold; }
-.status-ok { -fx-text-fill: #0F3D91; }
-.status-bad { -fx-text-fill: #B3261E; -fx-font-weight: bold; }
-.todo { -fx-text-fill: #8a5a00; -fx-font-size: 15px; }
+.section-title { -fx-text-fill: #0B2545; -fx-font-size: 17px; -fx-font-weight: bold; }
+.result-text { -fx-text-fill: #0B2545; -fx-font-size: 16px; -fx-font-weight: bold; }
+.error-text { -fx-text-fill: #A61B1B; }
+.success-text { -fx-text-fill: #0B2545; -fx-font-weight: bold; }
+.note-text { -fx-text-fill: #4A5361; -fx-font-size: 12px; }
+.table-head { -fx-text-fill: #0B2545; -fx-font-weight: bold; }
+.status-ok { -fx-text-fill: #111111; }
+.status-bad { -fx-text-fill: #A61B1B; -fx-font-weight: bold; }
+.todo { -fx-text-fill: #4A5361; -fx-font-size: 15px; }
+.hyperlink { -fx-text-fill: #0B2545; -fx-underline: true; -fx-border-color: transparent; }
+.hyperlink:hover { -fx-text-fill: #163A66; }
 
-/* Buttons */
+/* a small light-yellow label, e.g. NEXT on the Dashboard */
+.badge {
+    -fx-background-color: #FFF3B0;
+    -fx-text-fill: #0B2545;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 9;
+    -fx-background-radius: 6;
+    -fx-border-color: #F2D35B;
+    -fx-border-radius: 6;
+}
+
+/* ---------- buttons ---------- */
+/* plain: white with a thin navy outline */
 .button {
-    -fx-background-color: #0F3D91;
-    -fx-text-fill: white;
-    -fx-background-radius: 3;
-    -fx-padding: 8 18 8 18;
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #0B2545;
+    -fx-background-radius: 8;
+    -fx-border-color: #0B2545;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-padding: 8 18;
     -fx-cursor: hand;
 }
-.button:hover { -fx-background-color: #0A2A5E; }
-.button:pressed { -fx-background-color: #F2B705; -fx-text-fill: #0A2A5E; }
-.button:focused {
-    -fx-border-color: #F2B705;
-    -fx-border-width: 2;
-    -fx-border-radius: 3;
-}
-.primary { -fx-background-color: #F2B705; -fx-text-fill: #0A2A5E; -fx-font-weight: bold; }
-.primary:hover { -fx-background-color: #FFD966; }
+.button:hover { -fx-background-color: #FFFAE3; }   /* faint, so the mouse glow shows */
+.button:pressed { -fx-background-color: #F2D35B; }
+.button:focused { -fx-border-color: #111111; -fx-border-width: 2; }
 
-/* Sidebar (after .button so it wins) */
-.sidebar { -fx-background-color: #0A2A5E; -fx-padding: 16 10; -fx-pref-width: 190; }
-.sidebar-user { -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 0 0 12 6; }
+/* main action, one per screen: solid navy */
+.primary {
+    -fx-background-color: #0B2545;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 9 22;
+}
+.primary:hover { -fx-background-color: #163A66; }
+.primary:pressed { -fx-background-color: #111111; }
+.primary:focused { -fx-border-color: #F2D35B; -fx-border-width: 2; }
+
+/* suggestion chips on Ask AdWise: small and quiet */
+.chip {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #0B2545;
+    -fx-font-size: 13px;
+    -fx-background-radius: 999;
+    -fx-border-color: #C9CFD8;
+    -fx-border-width: 1;
+    -fx-border-radius: 999;
+    -fx-padding: 5 13;
+}
+.chip:hover { -fx-background-color: #FFFAE3; -fx-border-color: #F2D35B; }
+
+/* ---------- sidebar (after .button so it wins) ---------- */
+.sidebar { -fx-background-color: #0B2545; -fx-padding: 18 12; -fx-pref-width: 196; }
+.sidebar-user {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 14 8;
+}
 .nav, .nav-active {
     -fx-background-color: transparent;
-    -fx-text-fill: #C9D6F0;
+    -fx-text-fill: #D5DDE8;
     -fx-alignment: center-left;
-    -fx-padding: 9 10;
+    -fx-padding: 9 12;
+    -fx-background-radius: 8;
     -fx-border-width: 0;
 }
-.nav:hover { -fx-background-color: #0F3D91; }
-.nav-active { -fx-background-color: #F2B705; -fx-text-fill: #0A2A5E; -fx-font-weight: bold; }
+.nav:hover { -fx-background-color: #163A66; -fx-text-fill: #FFFFFF; }
+.nav:focused {                      /* keyboard focus: a light-yellow bar on the left */
+    -fx-border-color: transparent transparent transparent #FFF3B0;
+    -fx-border-width: 0 0 0 3;
+}
+.nav-active { -fx-background-color: #FFF3B0; -fx-text-fill: #0B2545; -fx-font-weight: bold; }
 
-/* Inputs */
+/* ---------- inputs ---------- */
 .text-field, .password-field {
-    -fx-background-color: white;
-    -fx-border-color: #B8C4D9;
-    -fx-border-radius: 3;
-    -fx-background-radius: 3;
-    -fx-padding: 7 10 7 10;
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #111111;
+    -fx-prompt-text-fill: #7A8494;
+    -fx-border-color: #B9C1CC;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 10;
 }
-.text-field:focused, .password-field:focused { -fx-border-color: #0F3D91; }
+.text-field:focused, .password-field:focused { -fx-border-color: #0B2545; -fx-border-width: 2; }
 .combo-box {
-    -fx-background-color: white;
-    -fx-border-color: #B8C4D9;
-    -fx-border-radius: 3;
-    -fx-background-radius: 3;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #B9C1CC;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
 }
-.field-label { -fx-text-fill: #0A2A5E; -fx-font-weight: bold; -fx-font-size: 13px; }
-/* Only a ticked box or chosen option shows its mark */
-.radio-button .dot { -fx-background-color: transparent; }
-.radio-button:selected .dot { -fx-background-color: #0F3D91; }
-.check-box .mark { -fx-background-color: transparent; }
-.check-box:selected .mark { -fx-background-color: #0F3D91; }
+.field-label { -fx-text-fill: #0B2545; -fx-font-weight: bold; -fx-font-size: 13px; }
 
-/* Tables */
-.table-view { -fx-background-color: white; -fx-border-color: #B8C4D9; }
-.table-view .column-header-background { -fx-background-color: #0F3D91; }
-.table-view .column-header, .table-view .filler {
-    -fx-background-color: #0F3D91;
-    -fx-border-color: transparent #3B5FA8 transparent transparent;
+/* ---------- check boxes and radio buttons ---------- */
+/* bigger boxes and dots; only a ticked box or chosen option shows its mark */
+.check-box > .box, .radio-button > .radio {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #6B7686;
+    -fx-border-width: 1.5;
+    -fx-background-insets: 0;
 }
-.table-view .column-header .label { -fx-text-fill: white; -fx-font-weight: bold; }
+.check-box > .box { -fx-padding: 4; -fx-background-radius: 4; -fx-border-radius: 4; }
+.radio-button > .radio { -fx-padding: 5; -fx-background-radius: 999; -fx-border-radius: 999; }
+.check-box > .box > .mark, .radio-button > .radio > .dot { -fx-background-color: transparent; }
+.check-box:hover > .box, .radio-button:hover > .radio { -fx-border-color: #0B2545; }
+.check-box:focused > .box, .radio-button:focused > .radio { -fx-border-color: #0B2545; -fx-border-width: 2.5; }
+.check-box:selected > .box { -fx-background-color: #0B2545; -fx-border-color: #0B2545; }
+.check-box:selected > .box > .mark { -fx-background-color: #FFF3B0; }        /* yellow tick on navy */
+.radio-button:selected > .radio { -fx-border-color: #0B2545; -fx-border-width: 2; }
+.radio-button:selected > .radio > .dot { -fx-background-color: #0B2545; }
+
+/* an option tile: the whole row is the click target (quiz answers, asset picks) */
+.option {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10;
+    -fx-border-color: #D5DAE1;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-padding: 10 14;
+    -fx-graphic-text-gap: 10;
+    -fx-cursor: hand;
+}
+.option:hover { -fx-background-color: #FFFAE3; -fx-border-color: #F2D35B; }
+.option:focused { -fx-border-color: #0B2545; }
+.option:selected {
+    -fx-background-color: #FFF3B0;
+    -fx-border-color: #0B2545;
+    -fx-border-width: 2;
+    -fx-text-fill: #0B2545;
+    -fx-font-weight: bold;
+}
+
+/* the Shariah-only switch: a pill with a round knob that slides right when on */
+.switch-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #D5DAE1;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 12;
+    -fx-padding: 12 16;
+    -fx-cursor: hand;
+}
+.switch-card:hover { -fx-border-color: #F2D35B; }
+.switch-card-on { -fx-background-color: #FFFAE3; -fx-border-color: #0B2545; }
+.switch-card-on:hover { -fx-border-color: #0B2545; }
+.switch > .box {
+    -fx-background-color: #B9C1CC;
+    -fx-background-radius: 999;
+    -fx-border-width: 0;
+    -fx-padding: 3;
+    -fx-pref-width: 48;
+    -fx-pref-height: 26;
+}
+.switch > .box > .mark {
+    -fx-shape: "M0 10 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0";
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 10;
+    -fx-min-width: 20; -fx-min-height: 20;
+    -fx-max-width: 20; -fx-max-height: 20;   /* a 20 px circle, not stretched across the pill */
+    -fx-translate-x: -11;
+}
+.switch:focused > .box { -fx-border-color: #111111; -fx-border-width: 2; }
+.switch:selected > .box { -fx-background-color: #0B2545; }
+.switch:selected > .box > .mark { -fx-background-color: #FFF3B0; -fx-translate-x: 11; }
+.badge-off {
+    -fx-background-color: #E2E5EA;
+    -fx-text-fill: #4A5361;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 9;
+    -fx-background-radius: 6;
+}
+
+/* ---------- tables ---------- */
+.table-view { -fx-background-color: #FFFFFF; -fx-border-color: #E2E5EA; }
+.table-view .column-header-background { -fx-background-color: #0B2545; }
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: #0B2545;
+    -fx-border-color: transparent #163A66 transparent transparent;
+}
+.table-view .column-header .label { -fx-text-fill: #FFFFFF; -fx-font-weight: bold; }
 .table-row-cell {
-    -fx-background-color: white;
-    -fx-border-color: transparent transparent #E3E8F0 transparent;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E2E5EA transparent;
     -fx-cell-size: 32;
 }
-.table-row-cell:odd { -fx-background-color: #F7F9FC; }
-.table-row-cell:selected { -fx-background-color: #FFF1B8; }
-.table-row-cell:empty { -fx-background-color: white; }
-.table-cell { -fx-text-fill: #1F2A37; -fx-alignment: CENTER-LEFT; -fx-padding: 0 10 0 10; }
-.table-row-cell:selected .table-cell { -fx-text-fill: #0A2A5E; }
+.table-row-cell:odd { -fx-background-color: #FAFAF7; }
+.table-row-cell:selected { -fx-background-color: #FFF3B0; }
+.table-row-cell:empty { -fx-background-color: #FFFFFF; }
+.table-cell { -fx-text-fill: #111111; -fx-alignment: CENTER-LEFT; -fx-padding: 0 10; }
+.table-row-cell:selected .table-cell { -fx-text-fill: #0B2545; }
 
-/* Cards (WhyCard, forms, the login box) */
+/* ---------- cards and tiles ---------- */
 .card {
-    -fx-background-color: white;
-    -fx-border-color: #D3DBE8 #D3DBE8 #D3DBE8 #F2B705;
-    -fx-border-width: 1 1 1 4;
-    -fx-padding: 12 14 12 14;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #E2E5EA;
+    -fx-border-radius: 12;
+    -fx-padding: 16 18;
 }
-.card-heading { -fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #0A2A5E; }
+.card-heading { -fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #0B2545; }
 
-/* Scrolling */
-.scroll-pane { -fx-background-color: transparent; -fx-background: #F4F7FB; }
+/* a key figure: light yellow, so it stands out on the page and inside a card */
+.tile {
+    -fx-background-color: #FFFAE3;
+    -fx-background-radius: 10;
+    -fx-border-color: #F2E3A0;
+    -fx-border-radius: 10;
+    -fx-padding: 12 14;
+}
+
+/* ---------- scrolling ---------- */
+.scroll-pane { -fx-background-color: transparent; -fx-background: #FAFAF7; }
 .scroll-pane > .viewport { -fx-background-color: transparent; }
 
-/* Charts */
-.chart-title { -fx-text-fill: #0A2A5E; -fx-font-size: 16px; -fx-font-weight: bold; }
-.chart-legend { -fx-background-color: white; -fx-border-color: #D3DBE8; -fx-padding: 8; }
-.chart-pie { -fx-background-color: -fx-pie-color; }
-.default-color0.chart-pie { -fx-pie-color: #0F3D91; }
-.default-color1.chart-pie { -fx-pie-color: #F2B705; }
-.default-color2.chart-pie { -fx-pie-color: #3B6FC4; }
-.default-color3.chart-pie { -fx-pie-color: #FFD966; }
-.default-color4.chart-pie { -fx-pie-color: #6E9BE0; }
-.default-color5.chart-pie { -fx-pie-color: #C99700; }
-.default-color6.chart-pie { -fx-pie-color: #A9C3F0; }
-.default-color7.chart-pie { -fx-pie-color: #8FA9D6; }
+/* ---------- dialogs (error and info pop-ups) ---------- */
+.dialog-pane { -fx-background-color: #FFFFFF; }
+.dialog-pane > .header-panel { -fx-background-color: #FFF3B0; }
+.dialog-pane > .header-panel .label { -fx-text-fill: #0B2545; -fx-font-weight: bold; -fx-font-size: 15px; }

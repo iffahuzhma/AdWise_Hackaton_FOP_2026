@@ -1,5 +1,6 @@
 package my.edu.um.adwise.store;
 
+import my.edu.um.adwise.io.FileFormat;
 import my.edu.um.adwise.model.portfolio.Transaction;
 
 /** Every transaction, oldest first, in a plain array with a counter. Owner: B */
@@ -17,7 +18,7 @@ public class TransactionStore {
     }
 
     public String nextId() {
-        return String.format("t%04d", transactionCount + 1);
+        return FileFormat.id("t", transactionCount + 1, 4);
     }
 
     /** All transactions of one user, newest first. */

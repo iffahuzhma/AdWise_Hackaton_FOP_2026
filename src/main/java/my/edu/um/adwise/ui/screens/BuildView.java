@@ -46,15 +46,13 @@ public class BuildView {
         for (int i = 0; i < assets.length; i++) {
             picks[i] = new CheckBox(assets[i].getName() + "  ·  " + assets[i].typeCode()
                     + (assets[i].isShariahCompliant() ? "" : "  (not Shariah)"));
-            picks[i].setPrefWidth(320);
+            Screens.option(picks[i]);
+            picks[i].setPrefWidth(330);
             pickBox.getChildren().add(picks[i]);
         }
-        Label mode = Screens.note(inv.isShariahOnly()
-                ? "Shariah-only mode is on: only compliant assets are listed."
-                : "Shariah-only mode is off. Turn it on from the Dashboard or Browse screen.");
 
         VBox step1 = new VBox(10, Screens.section("1. How much, and in what?"),
-                amount, cash, Screens.note("Pick at least 3 assets:"), pickBox, mode);
+                amount, cash, Screens.note("Pick at least 3 assets:"), pickBox);
         step1.getStyleClass().add("card");
 
         // ---- step 2: proposal (filled in by Propose) ----
@@ -76,7 +74,9 @@ public class BuildView {
             }
         });
 
-        return Screens.page("Build Portfolio", step1, propose, step2);
+        return Screens.page("Build Portfolio",
+                Screens.shariahSwitch(r, () -> r.show(Screen.BUILD)),   // reload the asset list
+                step1, propose, step2);
     }
 
     /** Editable weights, a pie that follows them, the optimiser's numbers, and Invest. */
@@ -92,7 +92,9 @@ public class BuildView {
         GridPane grid = Screens.grid("Asset", "Type", "Weight %");
         TextField[] fields = new TextField[n];
         for (int i = 0; i < n; i++) {
-            fields[i] = new TextField(String.format("%.1f", res.weights[i] * 100));
+            // not String.format: on a laptop set to German it would write 39,5,
+            // which Double.parseDouble cannot read back
+            fields[i] = new TextField("" + Math.round(res.weights[i] * 1000) / 10.0);
             fields[i].setPrefWidth(80);
             fields[i].textProperty().addListener((obs, old, now) -> {
                 double[] w = readWeights(fields, n);
@@ -111,7 +113,8 @@ public class BuildView {
         stats.getStyleClass().add("result-text");
         Label how = Screens.note("Picked from " + res.sampleCount + " random mixes that obey every rule "
                 + "(max 40% each, your profile's risk and equity limits). You can adjust the weights; "
-                + "they must add up to 100%.");
+                + "they must add up to 100%. The Sharpe ratio uses " + r.app().riskFreeSource()
+                + " as the risk-free return.");
 
         Button invest = Screens.primary("Invest");
         invest.setOnAction(e -> {
@@ -134,12 +137,16 @@ public class BuildView {
                 new FlowPane(24, 16, grid, pie), how, invest);   // pie moves under the table if narrow
     }
 
-    /** Weight fields as fractions (25.0 -> 0.25), or null if any is not a number. */
+    /**
+     * Weight fields as fractions (25.0 -> 0.25), or null if any is not a number.
+     * A comma is read as a decimal point, so 25,5 works too.
+     */
     private static double[] readWeights(TextField[] fields, int n) {
         double[] w = new double[n];
         for (int i = 0; i < n; i++) {
+            String text = fields[i].getText().trim().replace(',', '.');
             try {
-                w[i] = Double.parseDouble(fields[i].getText().trim()) / 100;
+                w[i] = Double.parseDouble(text) / 100;
             } catch (NumberFormatException ex) {
                 return null;
             }

@@ -1,5 +1,7 @@
 package my.edu.um.adwise.ui;
 
+import javafx.application.Platform;
+
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -14,6 +16,7 @@ import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.model.user.User;
 import my.edu.um.adwise.ui.screens.*;
 import my.edu.um.adwise.ui.widgets.DisclaimerBar;
+import my.edu.um.adwise.ui.widgets.HoverGlow;
 
 /**
  * Swaps screens inside one window: disclaimer on top, sidebar on the left
@@ -30,6 +33,7 @@ public class Router {
         root.setTop(new DisclaimerBar(AdWiseApp.DISCLAIMER));
         Scene scene = new Scene(root, 1100, 720);
         scene.getStylesheets().add(FxApp.class.getResource("theme.css").toExternalForm());
+        HoverGlow.install(scene);            // a glow that follows the mouse over clickable things
         stage.setScene(scene);
     }
 
@@ -44,7 +48,10 @@ public class Router {
         }
         if (!u.canAccess(screen)) screen = u.getMenu()[0];
         root.setLeft(sidebar(u, screen));
-        root.setCenter(content(screen));
+        Node page = content(screen);
+        root.setCenter(page);
+        // start keyboard focus on the page, not the first menu item (it looked selected)
+        Platform.runLater(page::requestFocus);
     }
 
     /** The create-account form; not in any menu because nobody is logged in yet. */
@@ -63,6 +70,7 @@ public class Router {
         Alert a = new Alert(Alert.AlertType.ERROR, e.getMessage());
         a.setTitle(e.getClass().getSimpleName());       // the exception's name, in the title bar
         a.setHeaderText(errorTitle(e));
+        theme(a);
         a.showAndWait();
     }
 
@@ -85,7 +93,13 @@ public class Router {
         Alert a = new Alert(Alert.AlertType.INFORMATION, message);
         a.setTitle("AdWise");
         a.setHeaderText(null);
+        theme(a);
         a.showAndWait();
+    }
+
+    /** Pop-ups have their own window, so they need the theme added too. */
+    private static void theme(Alert a) {
+        a.getDialogPane().getStylesheets().add(FxApp.class.getResource("theme.css").toExternalForm());
     }
 
     private Node content(Screen s) {
@@ -97,6 +111,7 @@ public class Router {
             case PORTFOLIO:     return PortfolioView.create(this);
             case REBALANCE:     return RebalanceView.create(this);
             case TRANSACTIONS:  return TransactionsView.create(this);
+            case ASK:           return AskView.create(this);
             case ASSET_MANAGER: return AssetManagerView.create(this);
             case INVESTORS:     return InvestorsView.create(this);
             default:            return LoginView.create(this);
@@ -135,6 +150,7 @@ public class Router {
             case PORTFOLIO:     return "My portfolio";
             case REBALANCE:     return "Rebalance";
             case TRANSACTIONS:  return "Transactions";
+            case ASK:           return "Ask AdWise";
             case ASSET_MANAGER: return "Asset manager";
             case INVESTORS:     return "Investors";
             default:            return "Log in";

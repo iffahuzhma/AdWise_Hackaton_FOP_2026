@@ -8,10 +8,12 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.model.asset.Asset;
+import my.edu.um.adwise.model.asset.PriceSeries;
 import my.edu.um.adwise.model.portfolio.Holding;
 import my.edu.um.adwise.model.portfolio.Portfolio;
 import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.ui.Router;
+import my.edu.um.adwise.ui.widgets.LineChartCanvas;
 import my.edu.um.adwise.ui.widgets.WhyCard;
 
 /**
@@ -86,8 +88,51 @@ public class PortfolioView {
         t.setDaemon(true);                      // don't keep the app open after closing
         t.start();
 
-        return Screens.page("Your Portfolio", value, risk,
+        Label rate = Screens.note("Sharpe ratio = (return - risk-free return) / volatility. "
+                + "Risk-free return: " + r.app().riskFreeSource() + ".");
+
+        return Screens.page("Your Portfolio", Screens.priceBar(r, Screen.PORTFOLIO), value, risk, rate,
                 new FlowPane(24, 16, grid, Screens.pie(labels, weights, n)),
+                Screens.section("Value over time"), valueChart(r, p),
                 Screens.section("Why these assets?"), cards, source);
+    }
+
+    /** Line chart of what today's holdings were worth each month, with what was invested. */
+    private static VBox valueChart(Router r, Portfolio p) {
+        double[] history = r.app().portfolioHistory(p);
+        int months = history.length;
+        PriceSeries first = p.get(0).getAsset().getPrices();
+
+        // the month-end values, plus today's value as a last "Now" point if prices are live
+        boolean live = false;
+        for (int i = 0; i < p.count(); i++) if (p.get(i).getAsset().hasLivePrice()) live = true;
+        int points = live ? months + 1 : months;
+        double[] values = new double[points];
+        String[] labels = new String[points];
+        for (int k = 0; k < months; k++) {
+            values[k] = history[k];
+            labels[k] = LineChartCanvas.monthLabel(first.getStartMonth(), first.count() - months + k);
+        }
+        if (live) {
+            values[months] = p.totalValue();
+            labels[months] = "Now";
+        }
+
+        LineChartCanvas chart = new LineChartCanvas(560, 250);
+        chart.setData(values, points, labels, p.getInvested(),
+                "Invested " + Screens.money(p.getInvested()));
+
+        String change = "";
+        if (months >= 2) {
+            double c = history[months - 1] / history[0] - 1;
+            change = "Over these " + (months - 1) + " months, the same holdings went "
+                    + (c >= 0 ? "up " : "down ") + Screens.pct(Math.abs(c)) + ". ";
+        }
+        VBox box = new VBox(8, chart, Screens.note(change
+                + "Each point is what your holdings today would have been worth at that month's prices"
+                + (live ? "; the last point, Now, is their value at today's prices. " : ". ")
+                + "Past prices do not promise future returns."));
+        box.getStyleClass().add("card");
+        return box;
     }
 }

@@ -13,9 +13,10 @@ import javafx.scene.text.Text;
  * Owner: A
  */
 public class PieChartCanvas extends Canvas {
-    private static final Color[] COLORS = {      // theme.css blues and yellows
-        Color.web("#0F3D91"), Color.web("#F2B705"), Color.web("#3B6FC4"), Color.web("#FFD966"),
-        Color.web("#6E9BE0"), Color.web("#C99700"), Color.web("#A9C3F0"), Color.web("#0A2A5E")
+    // theme.css colours, dark and light in turn so neighbouring slices stand apart
+    private static final Color[] COLORS = {
+        Color.web("#0B2545"), Color.web("#F2D35B"), Color.web("#111111"), Color.web("#FFF3B0"),
+        Color.web("#3E5C82"), Color.web("#D9B84A"), Color.web("#8A94A6"), Color.web("#163A66")
     };
 
     public PieChartCanvas(double width, double height) {
@@ -36,18 +37,29 @@ public class PieChartCanvas extends Canvas {
             double sweep = 360 * values[i] / total;
             g.setFill(COLORS[i % COLORS.length]);
             g.fillArc(5, 5, size, size, start, -sweep, ArcType.ROUND);
+            g.setStroke(Color.WHITE);                  // a white line between slices
+            g.setLineWidth(2);
+            g.strokeArc(5, 5, size, size, start, -sweep, ArcType.ROUND);
             start -= sweep;
         }
+        g.setStroke(Color.web("#C9CFD8"));             // a thin edge, so pale slices show on white
+        g.setLineWidth(1);
+        g.strokeOval(5, 5, size, size);
 
-        Font font = Font.font(13);
+        // rows are 24 px apart, closer together if there are many holdings, so all of them fit
+        double rowHeight = Math.min(24, (getHeight() - 10) / n);
+        Font font = Font.font(rowHeight < 20 ? 12 : 13);
         g.setFont(font);
         double x = size + 30;
         double room = getWidth() - x - 22;           // space left for the legend text
+        double box = Math.min(14, rowHeight - 4);    // the colour square beside each name
         for (int i = 0; i < n; i++) {
-            double y = 20 + i * 24;
+            double y = 16 + i * rowHeight;
             g.setFill(COLORS[i % COLORS.length]);
-            g.fillRect(x, y - 11, 14, 14);
-            g.setFill(Color.web("#1F2A37"));
+            g.fillRect(x, y - box + 3, box, box);
+            g.setStroke(Color.web("#8A94A6"));
+            g.strokeRect(x, y - box + 3, box, box);
+            g.setFill(Color.web("#111111"));
             String pct = "  " + Math.round(100 * values[i] / total) + "%";
             g.fillText(fit(labels[i], pct, font, room) + pct, x + 22, y);
         }

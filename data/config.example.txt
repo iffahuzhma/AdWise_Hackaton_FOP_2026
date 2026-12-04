@@ -2,7 +2,19 @@
 # Without a key the app uses the rule-based explainer, so it still runs for the marker.
 SEED=42
 SIMULATIONS=20000
+
+# Live rates from Bank Negara Malaysia (free, no key): the OPR is the risk-free return,
+# and the Kijang Emas gold price sets the zakat nisab (85 g of gold). The last ones
+# fetched are kept in rates.txt for when the app is offline. false = never fetch.
+LIVE_RATES=true
+# Today's prices for valuing portfolios (Yahoo Finance and Bank Negara; see data/quotes.txt).
+# The last ones fetched are kept in live.txt for when the app is offline. false = never fetch.
+LIVE_PRICES=true
+# Used only if BNM cannot be reached and rates.txt is missing:
 RISK_FREE=0.03
+# NISAB is Lembaga Zakat Selangor's figure for July-December 2026.
+NISAB=38748
+NISAB_SOURCE=Lembaga Zakat Selangor, July-December 2026
 
 # AI explainer: ILMU API (https://console.ilmu.ai -> Dashboard -> Keys). Keys start with sk-.
 # URL and model can stay blank to use the defaults below.

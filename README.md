@@ -81,25 +81,67 @@ src/main/resources/.../ui/theme.css
 java -cp target/classes my.edu.um.adwise.quant.QuantCheck
 ```
 
+`ExceptionCheck` feeds the facade the mistakes a user could make (a wrong password, a bad
+amount, a 50% weight, a non-compliant asset in Shariah-only mode and so on), checks that each
+one raises the right exception, then restarts and checks that cash and portfolios come back
+the same. It works on a copy of the data in a temporary folder, so `data/` is never touched.
+It should print `79 passed, 0 failed`.
+
+```bash
+java -cp target/classes my.edu.um.adwise.ExceptionCheck
+java -Duser.language=de -Duser.country=DE -cp target/classes my.edu.um.adwise.ExceptionCheck
+```
+
+The second line runs it as a laptop set to German would, writing numbers with a comma
+(9545,00), to prove the data files still save and load there.
+
 ## What is done and what is left
 
 Done and working:
 
-- **GUI:** login, register, dashboard, risk quiz, browse assets, build a portfolio with a live
-  pie chart, your portfolio with "why these assets?" cards, rebalance, transactions, and the
+- **GUI:** login, register, browse assets with a price chart for each, dashboard (key figures, your risk limits, a zakat estimate and
+  recent activity), risk quiz with what each profile means, build a portfolio with a live
+  pie chart, your portfolio with a value-over-time chart and "why these assets?" cards, rebalance with a preview of every
+  trade, transactions with a summary, and the
   admin's asset manager and investor list.
-- **Backend:** SHA-256 login, the risk quiz, the Monte Carlo optimiser (20,000 draws, seed 42)
+- **Backend:** SHA-256 login, a 12-question risk quiz (risk capacity and risk tolerance), the Monte Carlo optimiser (20,000 draws, seed 42)
   with every allocation and risk rule, investing, rebalancing and the transaction history.
+- **Data:** 13 real assets with 36 month-end prices each (Dec 2023 to Nov 2026): six
+  Shariah-compliant Bursa shares, Maybank (not compliant), three Islamic REITs, two global sukuk
+  funds priced in ringgit, and an Islamic money market index built from Bank Negara's rates.
+  Shariah status from the SC's list of 27 Nov 2026. Sources and method: `docs/data-sources.md`.
 - **Files:** all five data files load at start and are saved after every change, so
   everything is still there after a restart.
-- **AI:** the ILMU explainer, with the rule-based explainer as the offline fallback.
-- **Checks:** `QuantCheck` (17 checks, all passing).
+- **Live rates:** at start-up the app fetches Bank Negara Malaysia's OPR (the risk-free return
+  in every Sharpe ratio) and Kijang Emas gold price (the zakat nisab is 85 g of gold) from BNM's
+  free Open API. The last ones fetched are saved in `data/rates.txt`, so offline it uses those,
+  and the screen says which. `LIVE_RATES=false` in `config.txt` turns fetching off.
+- **Live prices:** at start-up, and with a Refresh prices button, the app fetches today's price
+  for every asset (Bursa shares and REITs from Yahoo Finance, the sukuk funds in US dollars at
+  today's ringgit rate, the money market index from Bank Negara) at the same time, for up to 6
+  seconds. Portfolios are valued, bought and rebalanced at these prices, and each price shows
+  its time. Offline it uses `data/live.txt`, the copy saved at the last refresh, or the last
+  monthly close; the screen says which. The optimiser still uses the monthly prices only.
+  `LIVE_PRICES=false` in `config.txt` turns fetching off. Yahoo's quote service is free but
+  unofficial, which is why the fallback matters.
+- **AI:** two features on ILMU's chat API, each with a rule-based offline fallback, so they work
+  with no key or no internet:
+  - **the risk profile:** ILMU reads all 12 quiz answers and decides Conservative, Moderate or
+    Aggressive, with the reason, anything to fix first and what portfolio suits. A scoring rule
+    (the lower of risk capacity and risk tolerance, each out of 30) checks it: if the AI's choice
+    is two steps away, AdWise moves it one step back and says so. Offline, the rule decides.
+  - the "why these assets?" cards on My portfolio
+  - **Ask AdWise**, a chat about your own portfolio, risk profile, rebalancing, zakat and Islamic
+    finance terms (English or Malay). It gets your real figures, remembers the last 2 questions,
+    and is told never to give buy or sell tips, predict prices, invent numbers or rule on
+    Shariah status itself.
+- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (79 checks: all 9 exceptions
+  fire, data survives a restart, and the zakat estimate), all passing.
 
 Still to do:
 
 | Who | What | Due |
 |---|---|---|
-| C | Replace the 4 sample assets in `data/assets.txt` and `data/prices.txt` with 10-12 real ones, 36 monthly prices each, Shariah status from the Securities Commission list. Include 3-4 sukuk or money market funds: with only 1-2, a Conservative investor can't build any portfolio. | |
 | C | Report and class diagram | Sat 5 Dec |
 | D | Spreadsheet screenshot next to the `QuantCheck` output, for the report | with the report |
 | Everyone | The 5-7 minute video: each member presents their own part | Thu 10 Dec |

@@ -1,5 +1,7 @@
 package my.edu.um.adwise.model.portfolio;
 
+import my.edu.um.adwise.io.FileFormat;
+
 /**
  * An investor's portfolio: a plain Holding[] array with a counter.
  * Owner: B
@@ -47,7 +49,7 @@ public class Portfolio {
     }
 
     public String toFileLine() {
-        String line = ownerId + "|" + String.format("%.2f", invested) + "|" + date;
+        String line = ownerId + "|" + FileFormat.money(invested) + "|" + date;
         for (int i = 0; i < holdingCount; i++) line += "|" + holdings[i].toFileField();
         return line;
     }

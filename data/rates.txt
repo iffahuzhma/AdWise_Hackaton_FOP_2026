@@ -1,0 +1,4 @@
+# Saved from Bank Negara Malaysia's Open API; used when the app is offline.
+# OPR|percent|date set    GOLD|Kijang Emas 1 oz buying price in RM|date
+OPR|2.75|2026-11-05
+GOLD|15882.0|2026-12-04
