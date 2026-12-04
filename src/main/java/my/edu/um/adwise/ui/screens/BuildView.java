@@ -92,7 +92,9 @@ public class BuildView {
         GridPane grid = Screens.grid("Asset", "Type", "Weight %");
         TextField[] fields = new TextField[n];
         for (int i = 0; i < n; i++) {
-            fields[i] = new TextField(String.format("%.1f", res.weights[i] * 100));
+            // not String.format: on a laptop set to German it would write 39,5,
+            // which Double.parseDouble cannot read back
+            fields[i] = new TextField("" + Math.round(res.weights[i] * 1000) / 10.0);
             fields[i].setPrefWidth(80);
             fields[i].textProperty().addListener((obs, old, now) -> {
                 double[] w = readWeights(fields, n);
@@ -134,12 +136,16 @@ public class BuildView {
                 new FlowPane(24, 16, grid, pie), how, invest);   // pie moves under the table if narrow
     }
 
-    /** Weight fields as fractions (25.0 -> 0.25), or null if any is not a number. */
+    /**
+     * Weight fields as fractions (25.0 -> 0.25), or null if any is not a number.
+     * A comma is read as a decimal point, so 25,5 works too.
+     */
     private static double[] readWeights(TextField[] fields, int n) {
         double[] w = new double[n];
         for (int i = 0; i < n; i++) {
+            String text = fields[i].getText().trim().replace(',', '.');
             try {
-                w[i] = Double.parseDouble(fields[i].getText().trim()) / 100;
+                w[i] = Double.parseDouble(text) / 100;
             } catch (NumberFormatException ex) {
                 return null;
             }
