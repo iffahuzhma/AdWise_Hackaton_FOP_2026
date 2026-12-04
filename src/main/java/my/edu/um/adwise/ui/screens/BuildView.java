@@ -113,7 +113,8 @@ public class BuildView {
         stats.getStyleClass().add("result-text");
         Label how = Screens.note("Picked from " + res.sampleCount + " random mixes that obey every rule "
                 + "(max 40% each, your profile's risk and equity limits). You can adjust the weights; "
-                + "they must add up to 100%.");
+                + "they must add up to 100%. The Sharpe ratio uses " + r.app().riskFreeSource()
+                + " as the risk-free return.");
 
         Button invest = Screens.primary("Invest");
         invest.setOnAction(e -> {

@@ -88,7 +88,10 @@ public class PortfolioView {
         t.setDaemon(true);                      // don't keep the app open after closing
         t.start();
 
-        return Screens.page("Your Portfolio", value, risk,
+        Label rate = Screens.note("Sharpe ratio = (return - risk-free return) / volatility. "
+                + "Risk-free return: " + r.app().riskFreeSource() + ".");
+
+        return Screens.page("Your Portfolio", value, risk, rate,
                 new FlowPane(24, 16, grid, Screens.pie(labels, weights, n)),
                 Screens.section("Value over time"), valueChart(r, p),
                 Screens.section("Why these assets?"), cards, source);

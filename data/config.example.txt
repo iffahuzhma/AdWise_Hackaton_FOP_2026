@@ -1,12 +1,17 @@
 # Copy this file to config.txt. config.txt is git-ignored: never commit or submit your API key.
 # Without a key the app uses the rule-based explainer, so it still runs for the marker.
 SEED=42
-# Zakat: the nisab (85 g of gold, in RM) changes twice a year and differs by state.
-# This is Lembaga Zakat Selangor's figure for July-December 2026.
+SIMULATIONS=20000
+
+# Live rates from Bank Negara Malaysia (free, no key): the OPR is the risk-free return,
+# and the Kijang Emas gold price sets the zakat nisab (85 g of gold). The last ones
+# fetched are kept in rates.txt for when the app is offline. false = never fetch.
+LIVE_RATES=true
+# Used only if BNM cannot be reached and rates.txt is missing:
+RISK_FREE=0.03
+# NISAB is Lembaga Zakat Selangor's figure for July-December 2026.
 NISAB=38748
 NISAB_SOURCE=Lembaga Zakat Selangor, July-December 2026
-SIMULATIONS=20000
-RISK_FREE=0.03
 
 # AI explainer: ILMU API (https://console.ilmu.ai -> Dashboard -> Keys). Keys start with sk-.
 # URL and model can stay blank to use the defaults below.

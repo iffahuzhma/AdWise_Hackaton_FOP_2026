@@ -9,6 +9,7 @@ import my.edu.um.adwise.ai.RuleBasedExplainer;
 import my.edu.um.adwise.exception.*;
 import my.edu.um.adwise.io.Config;
 import my.edu.um.adwise.io.FileManager;
+import my.edu.um.adwise.io.MarketRates;
 import my.edu.um.adwise.model.asset.Asset;
 import my.edu.um.adwise.model.asset.PriceSeries;
 import my.edu.um.adwise.model.portfolio.Portfolio;
@@ -51,19 +52,20 @@ public class AdWiseApp {
     private final Explainer rules = new RuleBasedExplainer();
     private String lastExplainerLabel = "";
 
+    private final MarketRates rates;
     private final double riskFree;
     private User current;
 
     public AdWiseApp(String dataDir) {
         Config config = new Config(dataDir + "/config.txt");
         files = new FileManager(dataDir);
-        riskFree = config.getDouble("RISK_FREE", 0.03);
+        rates = MarketRates.load(dataDir, config);     // BNM live, else saved, else config
+        riskFree = rates.riskFree();
         portfolioService = new PortfolioService(new Optimizer(
                 config.getInt("SIMULATIONS", 20000),
                 riskFree,
                 config.getInt("SEED", 42)));
-        zakatService = new ZakatService(config.getDouble("NISAB", 38748),
-                config.get("NISAB_SOURCE", "Lembaga Zakat Selangor, July-December 2026"));
+        zakatService = new ZakatService(rates.nisab(), rates.nisabLabel());
         llm = new LlmExplainer(config.get("LLM_API_URL", ""),
                 config.get("LLM_API_KEY", ""), config.get("LLM_MODEL", ""));
     }
@@ -254,6 +256,18 @@ public class AdWiseApp {
     public double nisab() { return zakatService.getNisab(); }
 
     public String nisabSource() { return zakatService.getSource(); }
+
+    // ---------------- market rates ----------------
+
+    /** The risk-free return used in every Sharpe ratio, as a fraction. */
+    public double riskFreeRate() { return riskFree; }
+
+    /** Where it came from, e.g. "BNM's OPR of 2.75% (set 2026-11-05)". */
+    public String riskFreeSource() { return rates.riskFreeLabel(); }
+
+    /** Where each rate came from: "live", "saved" or "config". */
+    public String oprFrom() { return rates.oprFrom(); }
+    public String goldFrom() { return rates.goldFrom(); }
 
     // ---------------- admin ----------------
 

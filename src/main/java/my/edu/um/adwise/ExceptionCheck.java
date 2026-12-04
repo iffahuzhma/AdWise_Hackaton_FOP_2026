@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import my.edu.um.adwise.exception.*;
+import my.edu.um.adwise.io.MarketRates;
 import my.edu.um.adwise.model.asset.Asset;
 import my.edu.um.adwise.model.portfolio.Portfolio;
 import my.edu.um.adwise.model.user.Investor;
@@ -201,12 +202,37 @@ public class ExceptionCheck {
         // ---------------- 10. zakat ----------------
         System.out.println("\n10. Zakat estimate");
         rule("wealth below the RM38,748 nisab: none due", app.zakatDue() == 0);
-        Files.writeString(dir.resolve("config.txt"), "NISAB=5000\nNISAB_SOURCE=test figure\n");
+        Files.writeString(dir.resolve("config.txt"),
+                "LIVE_RATES=false\nNISAB=5000\nNISAB_SOURCE=test figure\n");
         app = open(dir);                       // reads the new nisab from config.txt
         app.login("aisyah", "pass123");
         rule("nisab is read from config.txt", app.nisab() == 5000);
         rule("above the nisab: 2.5% of cash + portfolio",
                 Math.abs(app.zakatDue() - 0.025 * app.myWealth()) < 0.005 && app.zakatDue() > 0);
+
+        // ---------------- 11. BNM rates ----------------
+        System.out.println("\n11. Bank Negara rates (offline: real replies saved as text)");
+        String oprReply = "{\"data\":{\"year\":2026,\"date\":\"2026-11-05\",\"change_in_opr\":0,"
+                + "\"new_opr_level\":2.75},\"meta\":{\"last_updated\":\"2026-11-10 00:44:02\"}}";
+        String goldReply = "{\"data\":{\"effective_date\":\"2026-12-04\",\"one_oz\":{\"buying\":15882,"
+                + "\"selling\":16545},\"half_oz\":{\"buying\":7941,\"selling\":8428}}}";
+        rule("reads the OPR, 2.75", MarketRates.numberAfter(oprReply, "\"new_opr_level\":") == 2.75);
+        rule("reads the date it was set", MarketRates.textAfter(oprReply, "\"date\":\"").equals("2026-11-05"));
+        String oneOunce = goldReply.substring(goldReply.indexOf("\"one_oz\""));
+        rule("reads the 1 oz buying price, 15882 (not selling, not half oz)",
+                MarketRates.numberAfter(oneOunce, "\"buying\":") == 15882);
+        rule("no internet, no rates.txt: falls back to config.txt",
+                app.oprFrom().equals("config") && app.riskFreeRate() == 0.03);
+
+        Files.writeString(dir.resolve("rates.txt"), "OPR|2.75|2026-11-05\nGOLD|15882|2026-12-04\n");
+        app = open(dir);
+        app.login("aisyah", "pass123");
+        double nisab = 15882 / MarketRates.GRAMS_PER_OUNCE * 85;
+        rule("no internet: uses the saved rates.txt", app.oprFrom().equals("saved")
+                && app.goldFrom().equals("saved"));
+        rule("risk-free return is the OPR, 0.0275", Math.abs(app.riskFreeRate() - 0.0275) < 1e-12);
+        rule("nisab is 85 g of gold: RM" + Math.round(nisab), Math.abs(app.nisab() - nisab) < 0.005);
+        rule("the screen says it is a saved copy", app.nisabSource().contains("saved copy"));
 
         summary();
     }
@@ -280,6 +306,7 @@ public class ExceptionCheck {
             out.println("INV|u004|zara|" + AuthService.hash("pass456") + "|-|true|0|10000.00");
         }
         Files.writeString(dir.resolve("portfolios.txt"), "");
+        Files.writeString(dir.resolve("config.txt"), "LIVE_RATES=false\n");   // never go online here
         Files.writeString(dir.resolve("transactions.txt"), "");
         return dir;
     }

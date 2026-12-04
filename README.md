@@ -85,7 +85,7 @@ java -cp target/classes my.edu.um.adwise.quant.QuantCheck
 amount, a 50% weight, a non-compliant asset in Shariah-only mode and so on), checks that each
 one raises the right exception, then restarts and checks that cash and portfolios come back
 the same. It works on a copy of the data in a temporary folder, so `data/` is never touched.
-It should print `51 passed, 0 failed`.
+It should print `59 passed, 0 failed`.
 
 ```bash
 java -cp target/classes my.edu.um.adwise.ExceptionCheck
@@ -108,8 +108,12 @@ Done and working:
   with every allocation and risk rule, investing, rebalancing and the transaction history.
 - **Files:** all five data files load at start and are saved after every change, so
   everything is still there after a restart.
+- **Live rates:** at start-up the app fetches Bank Negara Malaysia's OPR (the risk-free return
+  in every Sharpe ratio) and Kijang Emas gold price (the zakat nisab is 85 g of gold) from BNM's
+  free Open API. The last ones fetched are saved in `data/rates.txt`, so offline it uses those,
+  and the screen says which. `LIVE_RATES=false` in `config.txt` turns fetching off.
 - **AI:** the ILMU explainer, with the rule-based explainer as the offline fallback.
-- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (51 checks: all 9 exceptions
+- **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (59 checks: all 9 exceptions
   fire, data survives a restart, and the zakat estimate), all passing.
 
 Still to do:
