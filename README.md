@@ -142,6 +142,9 @@ Done and working:
     finance terms (English or Malay). It gets your real figures, remembers the last 2 questions,
     and is told never to give buy or sell tips, predict prices, invent numbers or rule on
     Shariah status itself.
+- **Class diagram:** `docs/class-diagram.md` (GitHub draws it), with images for the report in
+  `docs/diagrams/`: an overview, the model's three hierarchies, the services, the AI, the
+  exceptions, and the file I/O and GUI.
 - **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (79 checks: all 9 exceptions
   fire, data survives a restart, and the zakat estimate), all passing. `ExceptionCheck` now
   also covers the offline fallbacks: what happens with no internet, no `rates.txt`, and a
@@ -151,7 +154,7 @@ Still to do:
 
 | Who | What | Due |
 |---|---|---|
-| C | Report and class diagram | Sat 5 Dec |
+| C | Report (the class diagram is done: `docs/class-diagram.md`) | Sat 5 Dec |
 | D | Spreadsheet screenshot next to the `QuantCheck` output, for the report | with the report |
 | Everyone | The 5-7 minute video: each member presents their own part | Thu 10 Dec |
 
