@@ -5,7 +5,10 @@ import my.edu.um.adwise.model.asset.Asset;
 import my.edu.um.adwise.model.profile.RiskProfile;
 
 /**
- * Monte Carlo search for the highest-Sharpe portfolio that obeys every rule.
+ * Monte Carlo search for the portfolio that best suits the investor's risk
+ * appetite and obeys every rule: the highest score = return - 1/2 x risk
+ * aversion x volatility squared (the penalty is bigger for careful profiles).
+ * Each proposal's Sharpe ratio is reported too.
  * Stands in for Markowitz optimisation, which needs a matrix inverse.
  * Owner: B
  */
@@ -36,36 +39,46 @@ public class Optimizer {
         double[] sampleReturns = new double[simulations];
         int sampleCount = 0;
         double[] w = new double[n];
+        int equityCount = 0;                         // how many picks are shares or REITs
+        for (int i = 0; i < n; i++) if (assets[i].isEquity()) equityCount++;
 
         for (int s = 0; s < simulations; s++) {
-            // 1. random weights that add up to 1
+            // 1. how much goes into shares and REITs: a random amount up to the profile's
+            //    limit. Drawing this first matters when most picks are shares: if all 21
+            //    weights were random together, almost no draw would put the 70% a
+            //    Conservative investor needs into the two or three safe assets.
+            double equityShare;
+            if (equityCount == 0) equityShare = 0;
+            else if (equityCount == n) equityShare = 1;               // rejected below if over the limit
+            else equityShare = rng.nextDouble() * profile.maxEquityShare();
+
+            // 2. split each part randomly among its assets
             //    -log(random) gives mostly small numbers and a few big ones, so some
             //    draws lean heavily on 2 or 3 assets. Plain random numbers all land
-            //    near the average, so almost no draw is mostly sukuk or mostly shares.
-            //    (Tested on 12 assets: 393 Moderate draws passed the rules this way,
-            //    only 12 with plain random numbers.)
-            double total = 0;
+            //    near the average, so almost no draw is mostly one asset.
+            double equityTotal = 0, safeTotal = 0;
             for (int i = 0; i < n; i++) {
                 w[i] = -Math.log(rng.nextDouble());
-                total += w[i];
+                if (assets[i].isEquity()) equityTotal += w[i]; else safeTotal += w[i];
             }
             boolean ok = true;
             double equity = 0;
             for (int i = 0; i < n; i++) {
-                w[i] = w[i] / total;
-                if (w[i] > MAX_WEIGHT) ok = false;              // 2. rule 4: max 40%
+                if (assets[i].isEquity()) w[i] = w[i] / equityTotal * equityShare;
+                else w[i] = w[i] / safeTotal * (1 - equityShare);
+                if (w[i] > MAX_WEIGHT) ok = false;              // 3. rule 4: max 40%
                 if (assets[i].isEquity()) equity += w[i];
             }
-            if (!ok || equity > profile.maxEquityShare()) continue;   // 3. rule 7: equity
+            if (!ok || equity > profile.maxEquityShare()) continue;   // 4. rule 7: equity
 
             double vol = Stats.portfolioVolatility(w, cov, n);
-            if (vol > profile.maxVolatility()) continue;        // 4. rule 7: volatility
+            if (vol > profile.maxVolatility()) continue;        // 5. rule 7: volatility
 
             double ret = Stats.portfolioReturn(w, mu, n);
-            double sharpe = (ret - riskFree) / vol;             // 5. Sharpe ratio
+            double sharpe = (ret - riskFree) / vol;             // 6. Sharpe ratio
             double score = ret - 0.5 * profile.riskAversion() * vol * vol;   // risk appetite
 
-            sampleVols[sampleCount] = vol;                      // 6. keep for the frontier chart
+            sampleVols[sampleCount] = vol;                      // 7. keep for the frontier chart
             sampleReturns[sampleCount] = ret;
             sampleCount++;
 

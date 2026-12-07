@@ -67,11 +67,12 @@ public class RebalanceView {
 
         FlowPane figures = Screens.tiles(
                 Screens.tile("Holdings off target", flagged + " of " + p.count(), "more than 5 points away"),
-                Screens.tile("Would sell", Screens.money(sells), "of what grew"),
-                Screens.tile("Would buy", Screens.money(buys), "of what shrank"),
+                Screens.animatedTile("Would sell", "rebalance.sell", sells, Screens::money, "of what grew"),
+                Screens.animatedTile("Would buy", "rebalance.buy", buys, Screens::money, "of what shrank"),
                 Screens.tile("Last rebalanced", lastRebalanced(r), "target set on " + p.getDate()));
 
-        return Screens.page("Rebalance", Screens.priceBar(r, Screen.REBALANCE), figures, grid, summary, rebalance,
+        return Screens.page("Rebalance", Screens.priceBar(r, Screen.REBALANCE), figures, grid, summary,
+                Screens.infoLink(r, "What is rebalancing, and why do it?", "REBALANCE"), rebalance,
                 Screens.note("Prices move when the admin adds a new month's price. "
                         + "Rebalancing sells what grew and buys what shrank, at today's prices."));
     }

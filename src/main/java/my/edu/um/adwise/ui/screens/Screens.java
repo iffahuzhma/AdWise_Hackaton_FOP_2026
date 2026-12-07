@@ -9,6 +9,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -18,7 +19,9 @@ import my.edu.um.adwise.model.asset.Asset;
 import my.edu.um.adwise.model.user.Investor;
 import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.ui.Router;
-import my.edu.um.adwise.ui.widgets.PieChartCanvas;
+import my.edu.um.adwise.ui.widgets.CountingLabel;
+import my.edu.um.adwise.ui.widgets.InvestmentGuide;
+import my.edu.um.adwise.ui.widgets.AllocationChart;
 
 /** Shared layout helpers so every screen looks the same. Owner: A */
 public class Screens {
@@ -109,6 +112,42 @@ public class Screens {
         box.setPrefWidth(170);
         box.setMinWidth(150);
         return box;
+    }
+
+    /**
+     * A figure tile whose number counts to its value, flashing green or red if it
+     * changed since it was last shown. key names the number (see CountingLabel).
+     */
+    public static VBox animatedTile(String caption, String key, double value,
+                                    CountingLabel.Format format, String detail) {
+        Label c = note(caption);
+        CountingLabel v = new CountingLabel(key, value, format);
+        v.getStyleClass().add("result-text");
+        VBox box = new VBox(4, c, v);
+        if (detail != null) box.getChildren().add(note(detail));
+        box.getStyleClass().add("tile");
+        box.setPrefWidth(170);
+        box.setMinWidth(150);
+        return box;
+    }
+
+    /** "ⓘ Investment guide": opens the guide to the investment types and key ideas. */
+    public static Button guideButton(Router r) {
+        Button b = new Button("\u24D8  Investment guide");
+        b.setOnAction(e -> InvestmentGuide.show(b.getScene().getWindow(), r.app(), "STOCK"));
+        return b;
+    }
+
+    /**
+     * A small "What is ...?" link that opens the guide on one topic:
+     * VOLATILITY, SHARPE, REBALANCE, or an asset type such as BOND.
+     */
+    public static Hyperlink infoLink(Router r, String text, String topic) {
+        Hyperlink link = new Hyperlink("\u24D8 " + text);
+        link.getStyleClass().add("info-link");
+        link.setMinWidth(Region.USE_PREF_SIZE);
+        link.setOnAction(e -> InvestmentGuide.show(link.getScene().getWindow(), r.app(), topic));
+        return link;
     }
 
     /** A row of tiles that wraps onto a new line when the window is narrow. */
@@ -214,7 +253,11 @@ public class Screens {
             String what = a.isLivePriceSaved() ? "saved " : "live ";
             note = what + (today && !a.isLivePriceSaved() ? time : day.substring(0, day.lastIndexOf(' ')));
         }
-        return nameCell(String.format("RM %.4f", a.currentPrice()), note, 150);
+        CountingLabel price = new CountingLabel("price." + a.getId(), a.currentPrice(),
+                v -> String.format("RM %.4f", v));        // counts to the price; flashes if it moved
+        VBox box = new VBox(2, price, note(note));
+        box.setMaxWidth(150);
+        return box;
     }
 
     /** Today in Malaysia, written like the price times: "4 Dec 2026". */
@@ -253,11 +296,25 @@ public class Screens {
         return s.substring(0, 1).toUpperCase() + s.substring(1).toLowerCase();
     }
 
-    /** Pie of values drawn on a Canvas, with a legend of "label  xx%". */
-    public static PieChartCanvas pie(String[] labels, double[] values, int n) {
-        PieChartCanvas pie = new PieChartCanvas(540, 240);
-        pie.setData(values, labels, n);
-        return pie;
+    /** A bar per asset, as long as its weight and coloured by its kind (shares, REITs, sukuk, money market). */
+    public static AllocationChart allocation(Asset[] assets, double[] weights, int n) {
+        AllocationChart chart = new AllocationChart(560, n);
+        chart.setData(weights, names(assets, n), types(assets, n), n);
+        return chart;
+    }
+
+    /** Each asset's name, for the chart's rows. */
+    public static String[] names(Asset[] assets, int n) {
+        String[] out = new String[n];
+        for (int i = 0; i < n; i++) out[i] = assets[i].getName();
+        return out;
+    }
+
+    /** Each asset's kind (STOCK, REIT, BOND, MMF), for the chart's colours. */
+    public static String[] types(Asset[] assets, int n) {
+        String[] out = new String[n];
+        for (int i = 0; i < n; i++) out[i] = assets[i].typeCode();
+        return out;
     }
 
     public static String pct(double x) {

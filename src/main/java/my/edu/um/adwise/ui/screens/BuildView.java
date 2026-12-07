@@ -6,6 +6,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import my.edu.um.adwise.exception.AdWiseException;
@@ -14,7 +15,7 @@ import my.edu.um.adwise.model.user.Investor;
 import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.quant.OptimizerResult;
 import my.edu.um.adwise.ui.Router;
-import my.edu.um.adwise.ui.widgets.PieChartCanvas;
+import my.edu.um.adwise.ui.widgets.AllocationChart;
 
 /**
  * Pick assets, let the optimiser propose weights, adjust them, then invest.
@@ -76,6 +77,7 @@ public class BuildView {
 
         return Screens.page("Build Portfolio",
                 Screens.shariahSwitch(r, () -> r.show(Screen.BUILD)),   // reload the asset list
+                Screens.guideButton(r),
                 step1, propose, step2);
     }
 
@@ -85,10 +87,9 @@ public class BuildView {
         box.getChildren().clear();
         box.getStyleClass().setAll("card");
 
-        String[] labels = new String[n];
-        for (int i = 0; i < n; i++) labels[i] = chosen[i].getName();
-
-        PieChartCanvas pie = Screens.pie(labels, res.weights, n);
+        String[] labels = Screens.names(chosen, n);
+        String[] types = Screens.types(chosen, n);
+        AllocationChart chart = Screens.allocation(chosen, res.weights, n);
         GridPane grid = Screens.grid("Asset", "Type", "Weight %");
         TextField[] fields = new TextField[n];
         for (int i = 0; i < n; i++) {
@@ -98,7 +99,7 @@ public class BuildView {
             fields[i].setPrefWidth(80);
             fields[i].textProperty().addListener((obs, old, now) -> {
                 double[] w = readWeights(fields, n);
-                if (w != null) pie.setData(w, labels, n);
+                if (w != null) chart.setData(w, labels, types, n);   // redraw as weights are typed
             });
             Label name = new Label(chosen[i].getName());
             name.setWrapText(true);
@@ -134,7 +135,9 @@ public class BuildView {
         });
 
         box.getChildren().addAll(Screens.section("2. Proposed portfolio"), stats,
-                new FlowPane(24, 16, grid, pie), how, invest);   // pie moves under the table if narrow
+                new HBox(14, Screens.infoLink(r, "What is volatility?", "VOLATILITY"),
+                        Screens.infoLink(r, "What is the Sharpe ratio?", "SHARPE")),
+                new FlowPane(24, 16, grid, chart), how, invest);   // the chart moves under the table if narrow
     }
 
     /**

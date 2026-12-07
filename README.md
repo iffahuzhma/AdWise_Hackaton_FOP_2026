@@ -107,15 +107,16 @@ Done and working:
 
 - **GUI:** login, register, browse assets with a price chart for each, dashboard (key figures, your risk limits, a zakat estimate and
   recent activity), risk quiz with what each profile means, build a portfolio with a live
-  pie chart, your portfolio with a value-over-time chart and "why these assets?" cards, rebalance with a preview of every
+  bar chart of the weights, coloured by kind of investment, your portfolio with a value-over-time chart and "why these assets?" cards, rebalance with a preview of every
   trade, transactions with a summary, the
   Ask AdWise chat, and the admin's asset manager and investor list.
 - **Backend:** SHA-256 login, a 12-question risk quiz (risk capacity and risk tolerance), the Monte Carlo optimiser (20,000 draws, seed 42)
   with every allocation and risk rule, investing, rebalancing and the transaction history.
-- **Data:** 13 real assets with 36 month-end prices each (Dec 2023 to Nov 2026): six
-  Shariah-compliant Bursa shares, Maybank (not compliant), three Islamic REITs, two global sukuk
-  funds priced in ringgit, and an Islamic money market index built from Bank Negara's rates.
-  Shariah status from the SC's list of 27 Nov 2026. Sources and method: `docs/data-sources.md`.
+- **Data:** 21 real assets with 36 month-end prices each (Dec 2023 to Nov 2026): twelve
+  Shariah-compliant Bursa shares, Maybank (not compliant), four Islamic REITs, Sunway REIT (not
+  compliant), two global sukuk funds priced in ringgit, and an Islamic money market index built
+  from Bank Negara's rates. Shariah status from the SC's lists of 27 Nov 2026. Sources and
+  method: `docs/data-sources.md`.
 - **Files:** all five data files load at start and are saved after every change, so
   everything is still there after a restart.
 - **Live rates:** at start-up the app fetches Bank Negara Malaysia's OPR (the risk-free return
@@ -141,6 +142,9 @@ Done and working:
     finance terms (English or Malay). It gets your real figures, remembers the last 2 questions,
     and is told never to give buy or sell tips, predict prices, invent numbers or rule on
     Shariah status itself.
+- **Class diagram:** `docs/class-diagram.md` (GitHub draws it), with images for the report in
+  `docs/diagrams/`: an overview, the model's three hierarchies, the services, the AI, the
+  exceptions, and the file I/O and GUI.
 - **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (79 checks: all 9 exceptions
   fire, data survives a restart, and the zakat estimate), all passing. `ExceptionCheck` now
   also covers the offline fallbacks: what happens with no internet, no `rates.txt`, and a
@@ -150,7 +154,7 @@ Still to do:
 
 | Who | What | Due |
 |---|---|---|
-| C | Report and class diagram | Sat 5 Dec |
+| C | Report (the class diagram is done: `docs/class-diagram.md`) | Sat 5 Dec |
 | D | Spreadsheet screenshot next to the `QuantCheck` output, for the report | with the report |
 | Everyone | The 5-7 minute video: each member presents their own part | Thu 10 Dec |
 
@@ -159,7 +163,7 @@ All screens are built; nothing in the code is marked `TODO` any more (the
 
 | Member | Role | Owns |
 |---|---|---|
-| A | Frontend | `ui/`: every screen, `PieChartCanvas`, theme |
+| A | Frontend | `ui/`: every screen, `AllocationChart`, theme |
 | B | Backend | `model/`, `store/`, `service/`, `quant/`, `AdWiseApp` |
 | C | Documentation | `exception/`, `io/`, the data files, class diagram, report |
 | D | Video & floater | `ai/`, `QuantCheck`, the video |

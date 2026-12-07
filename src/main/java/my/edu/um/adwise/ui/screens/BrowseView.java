@@ -13,6 +13,7 @@ import my.edu.um.adwise.model.asset.PriceSeries;
 import my.edu.um.adwise.model.user.Investor;
 import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.ui.Router;
+import my.edu.um.adwise.ui.widgets.InvestmentGuide;
 import my.edu.um.adwise.ui.widgets.LineChartCanvas;
 
 /**
@@ -48,7 +49,7 @@ public class BrowseView {
             Screens.row(grid, i + 1,
                     new Label(a.getId()),
                     Screens.nameCell(a.getName(), a.describe(), 320),
-                    new Label(a.typeCode()),
+                    typeLink(r, a),
                     new Label(a.riskCategory().toString().replace('_', ' ')),
                     shariahLabel,
                     Screens.priceCell(a),
@@ -56,7 +57,16 @@ public class BrowseView {
         }
 
         Label hint = Screens.note("Pick the assets you want on the Build portfolio screen.");
-        return Screens.page("Browse Assets", Screens.priceBar(r, Screen.BROWSE), shariah, detail, grid, hint);
+        return Screens.page("Browse Assets", Screens.priceBar(r, Screen.BROWSE), shariah,
+                Screens.guideButton(r), detail, grid, hint);
+    }
+
+    /** The asset's type as a link that opens the investment guide on that type's tab. */
+    private static Hyperlink typeLink(Router r, Asset a) {
+        Hyperlink link = new Hyperlink(a.typeCode());
+        link.setMinWidth(Region.USE_PREF_SIZE);
+        link.setOnAction(e -> InvestmentGuide.show(link.getScene().getWindow(), r.app(), a.typeCode()));
+        return link;
     }
 
     /** Fills the top card with one asset's key figures and its monthly price chart. */
@@ -71,8 +81,8 @@ public class BrowseView {
         String change = Double.isNaN(stats[2]) ? "-"
                 : (stats[2] >= 0 ? "+" : "") + Screens.pct(stats[2]);
         FlowPane figures = Screens.tiles(
-                Screens.tile("Price now", String.format("RM %.4f", a.currentPrice()),
-                        n == 0 ? "no prices yet" : a.priceNote()),
+                Screens.animatedTile("Price now", "detail." + a.getId(), a.currentPrice(),
+                        v -> String.format("RM %.4f", v), n == 0 ? "no prices yet" : a.priceNote()),
                 Screens.tile("Last 12 months", change, "price change"),
                 Screens.tile("Average return", Screens.pct(stats[0]), "a year, from monthly prices"),
                 Screens.tile("Volatility", Screens.pct(stats[1]), "how much it swings a year"));

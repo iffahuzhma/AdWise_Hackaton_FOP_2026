@@ -15,6 +15,7 @@ import my.edu.um.adwise.exception.AdWiseException;
 import my.edu.um.adwise.model.user.Screen;
 import my.edu.um.adwise.model.user.User;
 import my.edu.um.adwise.ui.screens.*;
+import my.edu.um.adwise.ui.widgets.CountingLabel;
 import my.edu.um.adwise.ui.widgets.DisclaimerBar;
 import my.edu.um.adwise.ui.widgets.HoverGlow;
 
@@ -42,6 +43,7 @@ public class Router {
     public void show(Screen screen) {
         User u = app.currentUser();
         if (screen == Screen.LOGIN || u == null) {
+            CountingLabel.forgetAll();       // the next user's figures count up from zero
             root.setLeft(null);
             root.setCenter(LoginView.create(this));
             return;

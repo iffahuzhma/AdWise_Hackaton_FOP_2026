@@ -277,3 +277,39 @@
 .dialog-pane { -fx-background-color: #FFFFFF; }
 .dialog-pane > .header-panel { -fx-background-color: #FFF3B0; }
 .dialog-pane > .header-panel .label { -fx-text-fill: #0B2545; -fx-font-weight: bold; -fx-font-size: 15px; }
+
+/* ---------- numbers that count (CountingLabel) ---------- */
+/* after .result-text, so a changed number shows green or red while it settles */
+.number-up { -fx-text-fill: #1E7B3A; }
+.number-down { -fx-text-fill: #A61B1B; }
+.result-text.number-up { -fx-text-fill: #1E7B3A; }
+.result-text.number-down { -fx-text-fill: #A61B1B; }
+
+/* ---------- the investment guide pop-up ---------- */
+.guide { -fx-background-color: #FAFAF7; }
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-color: #E2E5EA;
+    -fx-border-radius: 8 8 0 0;
+    -fx-padding: 6 14;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: #FFF3B0;
+    -fx-border-color: #F2D35B;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab .tab-label { -fx-text-fill: #4A5361; }
+.tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-text-fill: #0B2545;
+    -fx-font-weight: bold;
+}
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: #FAFAF7; }
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+/* the risk meter: four bars, filled up to the type's risk level */
+.meter-on { -fx-background-color: #0B2545; -fx-background-radius: 3; }
+.meter-off { -fx-background-color: #E2E5EA; -fx-background-radius: 3; }
+/* the investor's own bar in the guide's volatility chart, and the "What is ...?" links */
+.bar-mine { -fx-background-color: #F2D35B; -fx-background-radius: 3; }
+.info-link { -fx-font-size: 12px; -fx-padding: 0; }
