@@ -82,7 +82,7 @@ public class DashboardView {
         VBox card = new VBox(8, heading);
 
         if (profile == null) {
-            card.getChildren().add(Screens.note("Take the 5-question quiz to find out how much "
+            card.getChildren().add(Screens.note("Take the 12-question quiz to find out how much "
                     + "risk suits you. Your portfolio will be built within its limits."));
         } else {
             Label advice = new Label(profile.getAdvice());

@@ -102,6 +102,9 @@ public class Router {
     /** Pop-ups have their own window, so they need the theme added too. */
     private static void theme(Alert a) {
         a.getDialogPane().getStylesheets().add(FxApp.class.getResource("theme.css").toExternalForm());
+        // without these, a long message is cut off with "..." instead of wrapping
+        a.getDialogPane().setPrefWidth(460);
+        a.getDialogPane().setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
     }
 
     private Node content(Screen s) {
