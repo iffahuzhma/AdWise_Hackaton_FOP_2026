@@ -130,13 +130,7 @@ java -Duser.language=de -Duser.country=DE -cp target/classes my.edu.um.adwise.Ex
 The second line runs it as a laptop set to German would, writing numbers with a comma
 (9545,00), to prove the data files still save and load there.
 
-## What is done and what is left
-
-The work is on `main` and the feature branches (`a/*` frontend, `b/*` backend,
-`c/*` data and files, `d/*` AI and checks); each member merges their own branches.
-`c/real-data` is the latest: real assets and live prices.
-
-Done and working:
+## Features
 
 - **GUI:** login, register, browse assets with a price chart for each, dashboard (key figures, your risk limits, a zakat estimate and
   recent activity), risk quiz with what each profile means, build a portfolio with a live
@@ -179,33 +173,24 @@ Done and working:
   `docs/diagrams/`: an overview, the model's three hierarchies, the services, the AI, the
   exceptions, and the file I/O and GUI.
 - **Checks:** `QuantCheck` (17 checks) and `ExceptionCheck` (79 checks: all 9 exceptions
-  fire, data survives a restart, and the zakat estimate), all passing. `ExceptionCheck` now
-  also covers the offline fallbacks: what happens with no internet, no `rates.txt`, and a
+  fire, data survives a restart, and the zakat estimate), all passing. `ExceptionCheck` also
+  covers the offline fallbacks: what happens with no internet, no `rates.txt`, and a
   saved `live.txt` with stale prices.
 
-Still to do:
+## Team FourEyes
 
-| Who | What | Due |
-|---|---|---|
-| C | Report (the class diagram is done: `docs/class-diagram.md`) | Sat 5 Dec |
-| D | Spreadsheet screenshot next to the `QuantCheck` output, for the report | with the report |
-| Everyone | The 5-7 minute video: each member presents their own part | Thu 10 Dec |
+| Role | Parts of the code |
+|---|---|
+| Frontend | `ui/`: every screen, `AllocationChart`, theme |
+| Backend | `model/`, `store/`, `service/`, `quant/`, `AdWiseApp` |
+| Documentation | `exception/`, `io/`, the data files, class diagram |
+| AI & checks | `ai/`, `QuantCheck` |
 
-All screens are built; nothing in the code is marked `TODO` any more (the
-`Screens.todo()` placeholder helper remains but is unused).
+## Design choices
 
-| Member | Role | Owns |
-|---|---|---|
-| A | Frontend | `ui/`: every screen, `AllocationChart`, theme |
-| B | Backend | `model/`, `store/`, `service/`, `quant/`, `AdWiseApp` |
-| C | Documentation | `exception/`, `io/`, the data files, class diagram, report |
-| D | Video & floater | `ai/`, `QuantCheck`, the video |
-
-## Rules to keep
-
-- No `java.util` imports in the backend: no `ArrayList`, `HashMap`, `Arrays`, `Scanner` or `Random`.
-  Use arrays with a counter, `BufferedReader` and `quant/Rng`.
+- The backend uses no `java.util`: no `ArrayList`, `HashMap`, `Arrays`, `Scanner` or `Random`.
+  It uses arrays with a counter, `BufferedReader` and its own `quant/Rng`.
 - Every screen calls the facade inside `try`, catches `AdWiseException`,
-  and passes it to `router.showError(e)`.
+  and passes it to `router.showError(e)`, which shows the message in an alert.
 - Data files use `|` as the separator. Lines starting with `#` are comments.
 - Assets are deactivated, never deleted, so saved portfolios always reload.
