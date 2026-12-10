@@ -1,3 +1,5 @@
+![AdWise: a Shariah-aware robo-advisor for students](docs/banner.png)
+
 # AdWise: a Shariah-aware robo-advisor
 
 FOP project, Track 8 (Fintech & Personal Finance). Java backend, JavaFX frontend.
@@ -5,50 +7,81 @@ An educational simulator, not financial advice.
 
 ## How to run
 
-You need JDK 21 or newer and Git. You don't need to install Maven: the Maven Wrapper
+You need JDK 21 or newer. You don't need to install Maven: the Maven Wrapper
 (`mvnw` / `mvnw.cmd`) downloads the right version the first time you run it, and Maven
 downloads JavaFX for your system. The first run takes a few minutes; later runs are quick.
 
-Run it from this folder, because the program reads and writes the files in `data/`.
+Always run it from inside the project folder, because the program reads and writes the
+files in `data/`.
 
-### macOS / Linux
+### macOS
 
-```bash
-./mvnw javafx:run
-```
+1. Install Java 21 once: download the macOS installer from [adoptium.net](https://adoptium.net),
+   or with Homebrew:
+
+   ```bash
+   brew install --cask temurin@21
+   ```
+
+2. Get the project: double-click the zip to unzip it, or clone it:
+
+   ```bash
+   git clone https://github.com/iffahuzhma/AdWise_Hackaton_FOP_2026.git
+   ```
+
+3. Open Terminal in the project folder: type `cd ` (with a space), drag the folder onto the
+   Terminal window, and press Return.
+
+4. Run it:
+
+   ```bash
+   ./mvnw javafx:run
+   ```
+
+   If it says "permission denied", run `sh mvnw javafx:run` instead.
 
 ### Windows (PowerShell)
 
-Install Java and Git once, then **open a new PowerShell window** so it can find them:
+1. Install Java and Git once, then **close and reopen PowerShell** so it can find them:
 
-```powershell
-winget install EclipseAdoptium.Temurin.21.JDK
-winget install Git.Git
-```
+   ```powershell
+   winget install EclipseAdoptium.Temurin.21.JDK
+   winget install Git.Git
+   ```
 
-Get the code and run it:
+2. Get the project: right-click the zip and choose **Extract All**, or clone it:
 
-```powershell
-git clone https://github.com/iffahuzhma/AdWise_Hackaton_FOP_2026.git
-cd AdWise_Hackaton_FOP_2026
-.\mvnw.cmd javafx:run
-```
+   ```powershell
+   git clone https://github.com/iffahuzhma/AdWise_Hackaton_FOP_2026.git
+   ```
 
-To turn on the AI explainer: `copy data\config.example.txt data\config.txt`, then put your key
-in `config.txt` with Notepad.
+3. Go into the folder and run it:
+
+   ```powershell
+   cd AdWise_Hackaton_FOP_2026
+   .\mvnw.cmd javafx:run
+   ```
 
 If `java -version` says "not recognized", Java isn't on PATH: reinstall Temurin and tick
-"Add to PATH" and "Set JAVA_HOME". In IntelliJ or NetBeans, open the folder as a Maven project
-and run the Maven goal `javafx:run`; don't press the green run button on `Main`, which
-starts without JavaFX.
+"Add to PATH" and "Set JAVA_HOME".
+
+### In an IDE (IntelliJ or NetBeans)
+
+Open the folder as a **Maven project** and run the Maven goal `javafx:run`. Don't press the
+green run button on `Main`, which starts without JavaFX and fails.
+
+### Accounts
 
 Seed accounts: `admin` / `admin123` (admin) and `aisyah` / `pass123` (investor, quiz not
 taken yet, RM 10,000 cash).
 
-The AI explainer uses the ILMU API (Malaysian LLM, OpenAI-compatible) and is optional.
-To turn it on, copy `data/config.example.txt` to `data/config.txt` and paste your ILMU key
-(from console.ilmu.ai, starts with `sk-`) after `LLM_API_KEY=`. Without a key, or if the call
-fails, the app uses the rule-based explainer.
+### AI explanations (optional)
+
+The AI explainer uses the ILMU API (Malaysian LLM, OpenAI-compatible). To turn it on, copy
+`data/config.example.txt` to `data/config.txt` (on Windows:
+`copy data\config.example.txt data\config.txt`) and paste your ILMU key (from console.ilmu.ai,
+starts with `sk-`) after `LLM_API_KEY=`. Without a key, or if the call fails, the app uses the
+rule-based explainer, so everything still works.
 `config.txt` is git-ignored; never put your API key in the submitted zip.
 
 ## Project structure
