@@ -102,7 +102,7 @@ public class RuleBasedAdvisor implements Advisor {
     }
 
     private static String riskProfile(AdvisorFacts f) {
-        if (f.profile == null) return "You haven't taken the risk quiz yet. Its 5 questions set your "
+        if (f.profile == null) return "You haven't taken the risk quiz yet. Its 12 questions set your "
                 + "profile (Conservative, Moderate or Aggressive), and with it how much your portfolio may swing.";
         String s = "You are " + AdvisorFacts.titleCase(f.profile.name()) + ": your portfolio may swing up to "
                 + AdvisorFacts.pct(f.profile.maxVolatility()) + " a year, with at most "
